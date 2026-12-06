@@ -86,7 +86,12 @@ class MemoryService:
                 id=mid, tenant_id=p.tenant_id, user_id=None if shared else p.user_id, kind=kind, key=key,
                 content=content.strip(), provenance=provenance, run_id=run_id, created_at=now, updated_at=now))
             if key:
-                c.execute(update(memories).where(self._scope(p), memories.c.key == key, memories.c.id != mid)
+                # Supersede only within the scope being written: a user's personal entry must never retire
+                # the tenant-shared one (or another user's), and a shared write never touches personal ones.
+                own = memories.c.user_id.is_(None) if shared else memories.c.user_id == p.user_id
+                c.execute(update(memories).where(memories.c.tenant_id == p.tenant_id, own,
+                                                 memories.c.superseded_by.is_(None),
+                                                 memories.c.key == key, memories.c.id != mid)
                           .values(superseded_by=mid, updated_at=now))
         return True, mid
 

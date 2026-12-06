@@ -103,7 +103,8 @@ class AgentRunner:
 
     def execute(self, run_id: str, token: int) -> RunStatus:
         ex = _Execution(self, run_id, token)
-        with _Heartbeat(self.rt, run_id, token, self.lease_ttl):
+        with _Heartbeat(self.rt, run_id, token, self.lease_ttl) as hb:
+            ex.heartbeat = hb
             try:
                 return ex.drive()
             except LeaseLost:
@@ -117,6 +118,7 @@ class _Execution:
     def __init__(self, runner: AgentRunner, run_id: str, token: int):
         self.rt = runner.rt
         self.run_id, self.token = run_id, token
+        self.heartbeat: _Heartbeat | None = None
         run = self.rt.store.get_run(run_id)
         if run is None:
             raise KeyError(run_id)
@@ -181,10 +183,17 @@ class _Execution:
         return [t for n, t in self.tools.items()
                 if any(fnmatch.fnmatchcase(n, g) for g in self.harness.core_tools) or n in self.state.activated]
 
-    def ctx(self, idem_key: str) -> ToolContext:
+    def check_lease(self) -> None:
+        """Fencing protects the event log; this stops a worker that already knows it lost the lease from
+        spending tokens or touching the world before its next (rejected) write. In-flight work can still
+        finish; it is covered by issue-before-execute + reconcile on the new owner."""
+        if self.heartbeat is not None and self.heartbeat.lost:
+            raise LeaseLost(f"lease on {self.run_id} lost")
+
+    def ctx(self, idem_key: str, recovering: bool = False) -> ToolContext:
         return ToolContext(run_id=self.run_id, principal=self.principal, workspace=self.workspace,
                            idem_key=idem_key, broker=self.rt.broker, sandbox_factory=self.sandbox,
-                           services=self.rt.services(), state=self.state)
+                           services=self.rt.services(), state=self.state, recovering=recovering)
 
     # ------------------------------------------------------------------ main loop
     def drive(self) -> RunStatus:
@@ -249,6 +258,7 @@ class _Execution:
     MAX_OUTPUT_CAP = 32768
 
     def model_step(self) -> None:
+        self.check_lease()
         h, s = self.harness, self.state
         # After a truncated response, retry the same context with a larger output budget.
         max_tokens = min(h.max_output_tokens * (2 ** s.consecutive_truncations), self.MAX_OUTPUT_CAP)
@@ -402,7 +412,7 @@ class _Execution:
         # Issued earlier but never completed: the previous worker died mid-call.
         idem = s.issued[cid]["idem_key"]
         if tool.effect is not Effect.NON_IDEMPOTENT:
-            self.complete(cid, self.invoke(tool, args, idem), tool)
+            self.complete(cid, self.invoke(tool, args, idem, recovering=True), tool)
             return
         res = s.resolutions.get(cid)
         if res is not None:
@@ -427,9 +437,10 @@ class _Execution:
         self.emit("ToolCallUnknown", {"call_id": cid, "reason": "non-idempotent call was in flight when the worker "
                                                                 "died and the tool cannot be reconciled"})
 
-    def invoke(self, tool: Tool, args: dict, idem: str) -> ToolOutput:
+    def invoke(self, tool: Tool, args: dict, idem: str, recovering: bool = False) -> ToolOutput:
+        self.check_lease()  # last chance not to act on the world after losing the lease
         try:
-            out = tool.handler(self.ctx(idem), args)
+            out = tool.handler(self.ctx(idem, recovering), args)
             return ToolOutput(out) if isinstance(out, str) else out
         except (ToolError, WorkspaceError) as e:
             return ToolOutput(f"Error: {e}", True)
@@ -475,7 +486,7 @@ class _Execution:
         for entry in self.state.completed_tool_log:
             tool = self.tools.get(entry["name"])
             if entry["seq"] > upto and tool is not None and tool.replay_on_restore:
-                self.invoke(tool, entry["args"], f"{self.run_id}:{entry['call_id']}")
+                self.invoke(tool, entry["args"], f"{self.run_id}:{entry['call_id']}", recovering=True)
                 replayed += 1
         if self.state.started and (cp or replayed):
             self.emit("WorkspaceRestored", {"ref": cp["ref"] if cp else None, "replayed": replayed})

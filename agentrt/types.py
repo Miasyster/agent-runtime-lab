@@ -23,12 +23,15 @@ class Effect(str, Enum):
     """Side-effect class of a tool. Drives crash-recovery semantics.
 
     read           - no side effects; safe to re-run.
-    idempotent     - side effects keyed by idem_key (or sandbox-local, at-least-once); safe to re-run.
+    idempotent     - re-running with the same idem_key/arguments yields the same state; safe to re-run.
+    sandbox        - arbitrary side effects confined to the disposable sandbox/workspace (e.g. shell). NOT
+                     idempotent: re-run after a crash (at-least-once); a lost workspace is rebuilt from a snapshot.
     non_idempotent - external side effect; never blindly re-run after a crash. Reconcile or ask a human.
     """
 
     READ = "read"
     IDEMPOTENT = "idempotent"
+    SANDBOX = "sandbox"
     NON_IDEMPOTENT = "non_idempotent"
 
 

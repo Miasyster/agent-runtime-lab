@@ -33,6 +33,7 @@ class ToolContext:
     sandbox_factory: Callable[[], "Sandbox"] | None = None
     services: dict[str, Any] = field(default_factory=dict)  # store, memory, skills, mcp ... (injected by runtime)
     state: Any = None  # read-only view of RunState (e.g. taint)
+    recovering: bool = False  # True when re-executing a call issued before a crash or replaying after a restore
 
     def credential(self, resource: str, scopes: tuple[str, ...] = ("default",)) -> str:
         """Short-lived on-behalf-of token for `resource`. Never returned to the model."""

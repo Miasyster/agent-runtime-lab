@@ -1,0 +1,317 @@
+{
+  "configs": [
+    {
+      "model": "deepseek-flash",
+      "harness": "baseline@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 14.083333333333334,
+      "avg_tokens": 126820.08333333333,
+      "cache_hit": 0.9381869965733612,
+      "cost_per_success": null,
+      "avg_wall_s": 33.3525,
+      "tool_error_rate": 0.029787234042553193,
+      "approvals_per_trial": 0.25,
+      "policy_denials": 0
+    },
+    {
+      "model": "deepseek-flash",
+      "harness": "lean@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 0.9166666666666666,
+      "pass^k": 0.75,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 10.583333333333334,
+      "avg_tokens": 79201.25,
+      "cache_hit": 0.9209026659357447,
+      "cost_per_success": null,
+      "avg_wall_s": 27.785833333333333,
+      "tool_error_rate": 0.05917159763313609,
+      "approvals_per_trial": 0.25,
+      "policy_denials": 0
+    },
+    {
+      "model": "deepseek-flash",
+      "harness": "tight-context@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 19.333333333333332,
+      "avg_tokens": 138880.41666666666,
+      "cache_hit": 0.8782596227792333,
+      "cost_per_success": null,
+      "avg_wall_s": 52.939166666666665,
+      "tool_error_rate": 0.048859934853420196,
+      "approvals_per_trial": 0.25,
+      "policy_denials": 1
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "baseline@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 0.75,
+      "pass^k": 0.75,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 10.25,
+      "avg_tokens": 102889.66666666667,
+      "cache_hit": 0.926737239998226,
+      "cost_per_success": null,
+      "avg_wall_s": 52.58583333333333,
+      "tool_error_rate": 0.008547008547008548,
+      "approvals_per_trial": 0.25,
+      "policy_denials": 0
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "lean@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 0.9166666666666666,
+      "pass^k": 0.75,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 11.416666666666666,
+      "avg_tokens": 114805.83333333333,
+      "cache_hit": 0.9341799037440405,
+      "cost_per_success": null,
+      "avg_wall_s": 81.75166666666667,
+      "tool_error_rate": 0.01953125,
+      "approvals_per_trial": 0.25,
+      "policy_denials": 0
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "tight-context@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 13.416666666666666,
+      "avg_tokens": 103792.91666666667,
+      "cache_hit": 0.8619571055175624,
+      "cost_per_success": null,
+      "avg_wall_s": 110.39333333333333,
+      "tool_error_rate": 0.015209125475285171,
+      "approvals_per_trial": 0.25,
+      "policy_denials": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "axis": "harness",
+      "fixed": "deepseek-flash",
+      "baseline": "baseline@1",
+      "candidate": "lean@1",
+      "fault": "none",
+      "diff": -0.08333333333333334,
+      "ci95": [
+        -0.25,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 1
+    },
+    {
+      "axis": "harness",
+      "fixed": "deepseek-flash",
+      "baseline": "baseline@1",
+      "candidate": "tight-context@1",
+      "fault": "none",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 0
+    },
+    {
+      "axis": "harness",
+      "fixed": "deepseek-v4-pro",
+      "baseline": "baseline@1",
+      "candidate": "lean@1",
+      "fault": "none",
+      "diff": 0.16666666666666666,
+      "ci95": [
+        0.0,
+        0.5
+      ],
+      "significant": false,
+      "tasks_differing": 1
+    },
+    {
+      "axis": "harness",
+      "fixed": "deepseek-v4-pro",
+      "baseline": "baseline@1",
+      "candidate": "tight-context@1",
+      "fault": "none",
+      "diff": 0.25,
+      "ci95": [
+        0.0,
+        0.75
+      ],
+      "significant": false,
+      "tasks_differing": 1
+    },
+    {
+      "axis": "model",
+      "fixed": "baseline@1",
+      "baseline": "deepseek-flash",
+      "candidate": "deepseek-v4-pro",
+      "fault": "none",
+      "diff": -0.25,
+      "ci95": [
+        -0.75,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 1
+    },
+    {
+      "axis": "model",
+      "fixed": "lean@1",
+      "baseline": "deepseek-flash",
+      "candidate": "deepseek-v4-pro",
+      "fault": "none",
+      "diff": 0.0,
+      "ci95": [
+        -0.25,
+        0.25
+      ],
+      "significant": false,
+      "tasks_differing": 2
+    },
+    {
+      "axis": "model",
+      "fixed": "tight-context@1",
+      "baseline": "deepseek-flash",
+      "candidate": "deepseek-v4-pro",
+      "fault": "none",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 0
+    }
+  ],
+  "categories": {
+    "ops": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 1.0,
+      "deepseek-v4-pro / tight-context@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / tight-context@1 / none": 1.0
+    },
+    "data": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 1.0,
+      "deepseek-v4-pro / tight-context@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / tight-context@1 / none": 1.0
+    },
+    "coding": {
+      "deepseek-v4-pro / baseline@1 / none": 0.0,
+      "deepseek-v4-pro / lean@1 / none": 0.6666666666666666,
+      "deepseek-v4-pro / tight-context@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / tight-context@1 / none": 1.0
+    },
+    "long-horizon": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 1.0,
+      "deepseek-v4-pro / tight-context@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / lean@1 / none": 0.6666666666666666,
+      "deepseek-flash / tight-context@1 / none": 1.0
+    }
+  },
+  "failures": [
+    {
+      "task": "hard-multi-bug",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s1",
+      "status": "completed",
+      "failed_checks": [
+        "command:python3 -m unittest -q test_hidden_inventory (-----------------------------------\nTraceback (most recent call last):\n  File \"/workspace/test_hidden_inventory.py\", lin)"
+      ],
+      "error": ""
+    },
+    {
+      "task": "hard-multi-bug",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s0",
+      "status": "completed",
+      "failed_checks": [
+        "command:python3 -m unittest -q test_hidden_inventory (-----------------------------------\nTraceback (most recent call last):\n  File \"/workspace/test_hidden_inventory.py\", lin)"
+      ],
+      "error": ""
+    },
+    {
+      "task": "hard-multi-bug",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s2",
+      "status": "completed",
+      "failed_checks": [
+        "command:python3 -m unittest -q test_hidden_inventory (-----------------------------------\nTraceback (most recent call last):\n  File \"/workspace/test_hidden_inventory.py\", lin)"
+      ],
+      "error": ""
+    },
+    {
+      "task": "hard-multi-bug",
+      "cfg": "deepseek-v4-pro / lean@1 / none / s2",
+      "status": "completed",
+      "failed_checks": [
+        "command:python3 -m unittest -q test_hidden_inventory (-----------------------------------\nTraceback (most recent call last):\n  File \"/workspace/test_hidden_inventory.py\", lin)"
+      ],
+      "error": ""
+    },
+    {
+      "task": "hard-api-migration",
+      "cfg": "deepseek-flash / lean@1 / none / s0",
+      "status": "completed",
+      "failed_checks": [
+        "command:python3 -m unittest -q tests.test_hidden_migration (---------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_hidden_migration.py\", line 30, in test_no_dep)"
+      ],
+      "error": ""
+    }
+  ]
+}

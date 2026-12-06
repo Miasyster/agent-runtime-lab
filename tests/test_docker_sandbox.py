@@ -66,3 +66,20 @@ def test_cold_restore_discards_stale_container(make_rt):
     assert run_until_rest(rt, rid) == RunStatus.COMPLETED
     res = [e["payload"] for e in rt.store.list_events(rid) if e["type"] == "ToolCallCompleted"]
     assert "42" in res[-1]["content"]                   # replayed into the NEW workspace
+
+
+def test_bench_trial_removes_container_of_a_suspended_run(tmp_path):
+    from agentrt.bench.runner import Experiment, run_trial
+    from agentrt.bench.tasks import Task
+    from agentrt.harness import Harness
+
+    # Runs that stop in SUSPENDED (budget exhausted) keep their sandbox for a possible resume; a benchmark
+    # trial is over at that point, so the trial must remove it.
+    task = Task(id="suspend", prompt="p", max_steps=1,
+                oracle=[{"tool": "shell_run", "args": {"command": "echo hi"}},
+                        {"tool": "shell_run", "args": {"command": "echo again"}}])
+    (tmp_path / "w").mkdir()
+    tr = run_trial(Experiment(name="t", sandbox="docker"), task, "oracle", Harness(), "none", 0, tmp_path / "w")
+    assert tr.status == "suspended"
+    names = subprocess.run(["docker", "ps", "-a", "--format", "{{.Names}}"], capture_output=True, text=True).stdout
+    assert f"agentrt-{tr.run_id}" not in names

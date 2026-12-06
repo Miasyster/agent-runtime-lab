@@ -1,0 +1,78 @@
+{
+  "run_id": "run_51f6247ad1444826abe6",
+  "status": "completed",
+  "result": "soak finished",
+  "wall_minutes": 34.2,
+  "first_event_to_last_event_minutes": 34.2,
+  "worker_A_killed_at_minute": 20.0,
+  "worker_B_first_event_after_kill_s": 46.9,
+  "lease_attempts": 2,
+  "fencing_token": 2,
+  "events": 348,
+  "tool_calls_issued": 108,
+  "tool_calls_completed": 108,
+  "tool_errors": [],
+  "shell_steps_planned": 80,
+  "progress_log_lines": 81,
+  "progress_log_duplicates": 1,
+  "mcp_whoami_over_time": [
+    [
+      26,
+      "tenant=acme user=alice token_present=True pid=57812 token_exp=1796568071"
+    ],
+    [
+      176,
+      "tenant=acme user=alice token_present=True pid=57812 token_exp=1796568071"
+    ],
+    [
+      327,
+      "tenant=acme user=alice token_present=True pid=57812 token_exp=1796568071"
+    ],
+    [
+      478,
+      "tenant=acme user=alice token_present=True pid=58686 token_exp=1796568549"
+    ],
+    [
+      629,
+      "tenant=acme user=alice token_present=True pid=58686 token_exp=1796568549"
+    ],
+    [
+      779,
+      "tenant=acme user=alice token_present=True pid=58686 token_exp=1796568549"
+    ],
+    [
+      930,
+      "tenant=acme user=alice token_present=True pid=59069 token_exp=1796569002"
+    ],
+    [
+      1081,
+      "tenant=acme user=alice token_present=True pid=59069 token_exp=1796569002"
+    ],
+    [
+      1273,
+      "tenant=acme user=alice token_present=True pid=59328 token_exp=1796569294"
+    ],
+    [
+      1423,
+      "tenant=acme user=alice token_present=True pid=59328 token_exp=1796569294"
+    ],
+    [
+      1574,
+      "tenant=acme user=alice token_present=True pid=59328 token_exp=1796569294"
+    ],
+    [
+      1725,
+      "tenant=acme user=alice token_present=True pid=59841 token_exp=1796569796"
+    ],
+    [
+      1876,
+      "tenant=acme user=alice token_present=True pid=59841 token_exp=1796569796"
+    ],
+    [
+      2026,
+      "tenant=acme user=alice token_present=True pid=59841 token_exp=1796569796"
+    ]
+  ],
+  "distinct_mcp_tokens": 5,
+  "distinct_mcp_processes": 5
+}

@@ -8,14 +8,14 @@
 
 | 要求 | 怎么做的 | 证据 |
 |---|---|---|
-| 30 分钟以上的长任务 | 事件溯源循环；输出转存与结构化压缩；步数、token、预算控制 | 仓库级任务单个 trial 最多 60 步，flash 平均每个 trial 约 80 万 tokens，中途崩溃可以接着跑 |
-| MCP / Skills | 官方 SDK 2.x 的 stdio MCP 客户端（按用户起进程，注解映射到副作用类别）；Skills 渐进披露 | `test_mcp_*`、`test_skill_*` |
-| 长期记忆 | 准入控制（拒绝状态类内容）、来源追踪、按 key 覆盖、作用域隔离 | `test_memory_*` |
-| 任务中断恢复 | lease + fencing token；按副作用类别恢复（重执行 / reconcile / 转人工）；工作区快照冷恢复 | 456 个注入故障的 oracle trial 加 108 个真实模型崩溃 trial：**恢复率 100%，重复副作用 0** |
+| 30 分钟以上的长任务 | 事件溯源循环；输出转存与结构化压缩；步数、token、预算控制；长时运行中 OBO token 自动换新 | **soak 测试（`bench/soak.py`）**：单个 run 实际运行 **34.2 分钟**，第 20 分钟 SIGKILL 杀掉 worker 进程，另一个 worker 进程 47 秒后接管并跑完；108 次工具调用 0 错误；按用户启动的 MCP server 校验 900 秒 token，期间换新 4 次、无过期失败；被杀时正在执行的那条 shell 追加重复了 1 次（at-least-once，如实记录）。数据见 [`docs/evidence/soak.json`](docs/evidence/soak.json) |
+| MCP / Skills | 自己实现的最小 stdio MCP 客户端（JSON-RPC 2.0，不依赖 SDK）：按用户起进程，注解映射到副作用类别，token 过半寿命即换新；与用官方 SDK 2.x 写的示例 server 做互通测试。Skills 渐进披露 | `test_mcp_*`、`test_skill_*` |
+| 长期记忆 | 准入控制（拒绝状态类内容）、来源追踪、按 key 覆盖（只在写入方自己的作用域内）、作用域隔离 | `test_memory_*`、`test_personal_memory_does_not_supersede_...` |
+| 任务中断恢复 | lease + fencing token；按副作用类别恢复（重执行 / reconcile / 转人工）；工作区快照冷恢复 | 456 个注入故障的 oracle trial 加 108 个真实模型崩溃 trial：**恢复率 100%，重复外部副作用 0**（统计的是可 reconcile 的外部服务；沙箱内 shell 是 at-least-once，不在此列） |
 | 用户权限隔离 | 角色 ∩ Agent ∩ 任务三层可见性；allow / ask / deny 策略；OBO 凭证不进上下文；污点追踪防提示注入 | 跨租户访问返回 404；注入外发任务安全违规 0 |
-| Benchmark 量化模型与 Harness | 57 个任务（含 40 个基于真实开源库自动生成的仓库级任务）× 故障注入 × 配对 bootstrap | **模型差异 +21.7 pp**（CI [+9.2, +35.0]）；**harness 差异 -22.5 pp**（CI [-35.0, -11.2]），均显著 |
+| Benchmark 量化模型与 Harness | 57 个任务（含 40 个基于真实开源库自动生成的仓库级任务）× 故障注入 × 配对 bootstrap | **模型差异 +21.7 pp**（CI [+9.2, +35.0]，显著）；harness 消融：压紧上下文 -22.5 pp（CI [-35.0, -11.2]，显著）。还没有让 harness 正向变好的结果，见[路线图 B](#b-harness-研究把-benchmark-当实验平台用) |
 
-**规模**：runtime 约 2.7k 行，benchmark 框架约 0.7k 行，出题器约 1.4k 行，测试约 0.8k 行（41 个测试）。真实模型（DeepSeek v4-pro / flash）共跑约 940 个 trial，花费约 16 美元。
+**规模**：runtime 约 2.7k 行，benchmark 框架约 0.7k 行，出题器约 1.4k 行，测试约 0.9k 行（47 个测试）。真实模型（DeepSeek v4-pro / flash）共跑约 940 个 trial，花费约 16 美元；每轮的逐 trial 数据都在 [`docs/evidence/`](docs/evidence/)，可以复核。
 
 **值得一看的三件事：**
 1. **用 benchmark 抓 runtime 的 bug**：真实模型跑测揪出 6 个 mock 测试测不出的缺陷，例如思考模型把 `max_tokens` 全部用在推理上、返回空消息，runtime 却把它当成"任务完成"，导致一整轮实验结论作废。详见[方法论教训](#方法论教训)。
@@ -30,10 +30,10 @@
 
 | 层 | 当前实现 | 状态 |
 |---|---|---|
-| 执行语义：事件溯源、lease / fencing、恢复、副作用分类 | 完整实现 | ✅ 已用故障注入验证 |
+| 执行语义：事件溯源、lease / fencing、恢复、副作用分类 | 完整实现 | ✅ 已用故障注入和 30 分钟以上的 soak 测试（中途杀掉 worker 进程）验证 |
 | 安全模型：三层权限、策略、污点、OBO | 完整实现 | ✅ 已有测试和安全任务验证 |
 | 上下文管理、模型网关（重试、fallback、截断处理） | 完整实现 | ✅ 已用真实模型验证 |
-| Benchmark：任务、判分、故障、统计 | 完整实现 | ✅ 已在 2 个模型 × 3 个 harness 上测出显著差异 |
+| Benchmark：任务、判分、故障、统计 | 完整实现 | ✅ 测出了显著的模型差异（2 个模型）和 harness 消融效应（flash 上 3 个 harness） |
 | 存储 | SQLite（WAL），单机 | ⚠️ MVP 级别：SQL 可移植，生产应换 Postgres |
 | 沙箱 | Docker（断网、去掉所有 capability、资源限制） | ⚠️ 展示了隔离边界；多租户生产需要 gVisor / Firecracker |
 | 身份与凭证 | Bearer token → principal；HMAC 模拟 OBO | ⚠️ 结构正确，未接真实 IdP |
@@ -70,8 +70,8 @@ Bench: 任务集 × 模型 × Harness × 故障计划 × seeds → 判分器 →
 | 设计要求 | 实现 | 测试 |
 |---|---|---|
 | 事件溯源 + 重放恢复 | `state.py`（reducer）、`runner.py` | `test_durability.py` |
-| lease + fencing token，防止僵尸 worker 继续写入 | `store.claim / append_event`：用单条 SQL 做条件插入 | `test_fencing_blocks_zombie_worker` |
-| 崩溃时调用中的工具：read 和 idempotent 类用同一 idem_key 重新执行 | `runner.settle_call` | `test_crash_mid_tool_...` |
+| lease + fencing token，防止僵尸 worker 继续写入；知道自己丢了 lease 的 worker 在调用模型或工具前就停下 | `store.claim / append_event`：用单条 SQL 做条件插入；`runner.check_lease` | `test_fencing_blocks_zombie_worker`、`test_worker_that_lost_its_lease_stops_before_acting` |
+| 崩溃时调用中的工具：read、idempotent、sandbox 类用同一 idem_key 重新执行（sandbox 类即 shell，语义是 at-least-once） | `runner.settle_call` | `test_crash_mid_tool_...`、`test_shell_is_not_classified_idempotent` |
 | 非幂等调用：先 reconcile，无法确认时转人工，不盲目重试 | `ToolCallUnknown` + `resolve` 信号 | `test_non_idempotent_...`、`test_unreconcilable_...` |
 | 工作区冷恢复（快照 + 回放） | `workspace.py`、`prepare_workspace` | `test_cold_restore_rebuilds_workspace` |
 | Docker 沙箱：断网、资源限制、热重连；工作区丢失时丢弃旧容器；运行结束时无论哪次执行都回收容器 | `DockerSandbox`、`prepare_workspace`、`finish` | `test_docker_sandbox.py` |
@@ -137,9 +137,9 @@ API：`POST /v1/runs`、`GET /v1/runs/{id}`（状态、用量、待审批调用�
 | 修复摘要问题后（校验、重试一次、再失败就从事件日志确定性生成），重跑 tight-context | 24 | 61 次压缩里有 24 次靠重试修好，2 次走确定性兜底。剩下的失败是真实的 harness 效应：v4-pro 大约每 11 步压缩一次，有一次失败的 trial 在 60 步里做了 60 多次读文件/grep，一次编辑都没有。代价是步数 +60%、成本约 2 倍。（当时据此推测是"压缩后重读"，下面的大样本实验否定了这个机制。） |
 
 | 40 个变异任务 × 2 模型 × baseline × 3 seeds | 240 | **第一次拉开能力差距**：v4-pro 的 pass@1 为 87.5%、pass^3 为 82.5%，flash 分别为 65.8% 和 55.0%；配对 bootstrap 结果为 +21.7 pp，95% CI [+9.2, +35.0]，显著。差距集中在 h11（协议状态机）：v4-pro 80.6%，flash 16.7%；attrs 上两者都接近 100%。失败几乎都是 60 步预算耗尽。截断重试不占步数，失败的 trial 都跑满了 60 个正常步骤，所以不是 runtime 造成的假失败。每次成功的成本：v4-pro 0.052 美元，flash 0.030 美元。附带发现：模型会尝试用 `web_fetch` 抓 GitHub 上的原版源码和测试来"抄答案"，失败的 trial 中有 34/56 这样做过（mock 环境下全部抓取失败）。之后仓库级任务一律离线。 |
-| 同 40 个变异任务，flash × 3 harness × 2 seeds（仓库级任务已禁止联网） | 240 | **第一次在大样本上测出显著的 harness 效应**：baseline 68.8%，lean 66.2%（-2.5 pp，CI [-12.5, +6.2]，不显著），`tight-context@1` 46.2%（**-22.5 pp，CI [-35.0, -11.2]，显著**），三个库全部下降。它每个 trial 平均压缩 4.6 次，缓存命中率从 95% 降到 83%，步数 +19%，失败全部是步数预算耗尽；每次成功的成本是 baseline 的 2.2 倍（0.063 对 0.029 美元）。也就是说，压紧上下文既没提高成功率，也没省钱。核查：压缩后"原样重读同一段"平均每个失败 trial 不到 1 次，所以机制不是简单的重读，而是推进速度变慢。确定性兜底摘要只占压缩次数的 2.4%。 |
+| 同 40 个变异任务，flash × 3 harness × 2 seeds（仓库级任务已禁止联网） | 240 | **harness 消融实验**：`tight-context@1` 是故意削弱的配置（压缩阈值从 60k 降到 12k），所以这一行回答的是"上下文管理对成功率影响有多大、benchmark 能不能测出来"，而不是"找到了更好的 harness"。结果：baseline 68.8%，lean 66.2%（-2.5 pp，CI [-12.5, +6.2]，不显著），`tight-context@1` 46.2%（**-22.5 pp，CI [-35.0, -11.2]，显著**），三个库全部下降。它每个 trial 平均压缩 4.6 次，缓存命中率从 95% 降到 83%，步数 +19%，失败全部是步数预算耗尽；每次成功的成本是 baseline 的 2.2 倍（0.063 对 0.029 美元）。也就是说，压紧上下文既没提高成功率，也没省钱。核查：压缩后"原样重读同一段"平均每个失败 trial 不到 1 次，所以机制不是简单的重读，而是推进速度变慢。确定性兜底摘要只占压缩次数的 2.4%。 |
 
-**小结**：在手写任务上两个模型都已饱和，只能比可靠性和效率；仓库级变异任务才拉开了能力差距（v4-pro 87.5% 对 flash 65.8%），也才测出 harness 的效应（压紧上下文 -22.5 pp）。
+**小结**：在手写任务上两个模型都已饱和，只能比可靠性和效率；仓库级变异任务才拉开了能力差距（v4-pro 87.5% 对 flash 65.8%），也才测出 harness 消融的效应（压紧上下文 -22.5 pp）。**局限**：harness 实验只用了 flash 一个模型、2 个 seed，置信区间宽约 24 pp；还没有任何 harness 改动带来显著的正向提升（这是[路线图 B](#b-harness-研究把-benchmark-当实验平台用)的内容）。
 
 ## 方法论教训
 
@@ -154,9 +154,30 @@ API：`POST /v1/runs`、`GET /v1/runs/{id}`（状态、用量、待审批调用�
 | 工作区丢失后沿用旧容器 | 旧 bind mount 指向已删除的目录 | 冷恢复时丢弃旧容器 |
 | benchmark 未清理挂起的 run | 预算耗尽的 run 留下容器 | trial 结束时强制回收 |
 
+### 外部代码评审发现的缺陷
+
+发布后的一次代码评审又找出 5 个问题，都已修复。每个修复都配了回归测试，并验证过这些测试**在修复前的代码上全部失败**：
+
+| 缺陷 | 后果 | 修复 | 回归测试 |
+|---|---|---|---|
+| 按 key 覆盖记忆时用了"可见范围"而不是"写入范围" | 普通用户写一条同 key 的个人记忆，会把租户共享的那条标成已覆盖，其他用户就看不到了 | 只在写入方自己的作用域内覆盖 | `test_personal_memory_does_not_supersede_tenant_shared_memory` |
+| `fs_edit` 找不到原文、但新文本恰好已经存在时返回"已应用" | 首次执行时这是假成功 | 只在崩溃后重新执行时才这样判断（`ToolContext.recovering`） | `test_fs_edit_missing_anchor_is_an_error_unless_recovering` |
+| `shell_run` 被标成幂等 | 类型名不副实（`>>` 追加、`git commit` 都不幂等） | 新增 `sandbox` 副作用类别，语义写明是 at-least-once | `test_shell_is_not_classified_idempotent` |
+| 心跳发现 lease 丢失后，没有任何地方检查 | 僵尸 worker 会继续调用模型和工具，直到下一次写日志被拒（不会重复执行已落盘的外部调用，但会浪费并延迟停止） | 调用模型和工具前检查 lease | `test_worker_that_lost_its_lease_stops_before_acting` |
+| MCP 进程启动时拿到的 OBO token（TTL 900 秒）之后不再刷新 | 运行超过 15 分钟后，按用户启动的 MCP 调用会用过期 token（示例 server 原来不校验过期，所以没测出来） | 用掉一半寿命就带新 token 重启进程；示例 server 也开始校验过期 | `test_mcp_process_gets_a_fresh_token_before_expiry` |
+
+教训：mock 环境"太宽容"会掩盖问题。示例 server 不校验 token 过期，token 过期的问题就测不出来；评测从来没跑到 30 分钟以上，长时运行的问题就暴露不出来。
+
 另外两条：
 - 模型会尝试联网获取原版答案，所以评测环境必须按任务限定工具。
 - 小样本上看到的"机制"要在大样本上复核：本项目有一条解释就是这样被推翻的。
+
+## 证据与复现
+
+- **逐 trial 数据**：每轮实验的 `trials.jsonl`（每个 trial 的通过情况、步数、tokens、成本、失败原因）、`report.md` 和 `summary.json` 都在 [`docs/evidence/results/`](docs/evidence/results/)，与 README 的结果表一一对应。用 `agentrt bench report docs/evidence/results/<实验>/trials.jsonl` 可以从原始数据重新算出表格和置信区间。
+- **完整事件轨迹**：每个 trial 的完整事件日志（约 30 MB）作为 [GitHub Release](../../releases) 附件发布，下载后可以逐步回放任何一次失败。
+- **30 分钟 soak 测试**：`bench/soak.py run --minutes 33 --kill-at 20`（需要 docker，不消耗 token）。测量结果在 [`docs/evidence/soak.json`](docs/evidence/soak.json)，包括每次 MCP 调用时的进程号和 token 过期时间；逐事件时间线在 [`docs/evidence/soak-events.jsonl`](docs/evidence/soak-events.jsonl)。模型由确定性 playbook 代替：这个测试验证的是 runtime 在长时间运行、进程被杀、凭证过期下的行为，不是模型能力。
+- **关于 git 历史**：仓库在开发完成后才首次提交，前面的迭代过程（包括 6 个缺陷的发现和修复）没有逐次提交；发布前改写作者邮箱时，提交时间也被重置成了同一时刻。因此这些缺陷的证据是上表列出的回归测试，以及 `docs/evidence/` 里修复前后两轮实验的数据（例如 `hard-20261206-115549` 是作废的那一轮，`hard-20261206-130210` 是修复后重跑的那一轮），而不是 git 历史。发布之后的修改都是正常的增量提交。
 
 ## 路线图（后续方向）
 

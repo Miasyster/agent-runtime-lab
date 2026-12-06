@@ -1,0 +1,268 @@
+{
+  "configs": [
+    {
+      "model": "deepseek-flash",
+      "harness": "baseline@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 22.25,
+      "avg_tokens": 331384.5833333333,
+      "cache_hit": 0.9570649918926089,
+      "cost_per_success": 0.009369583333333334,
+      "avg_wall_s": 59.1475,
+      "tool_error_rate": 0.07567567567567568,
+      "approvals_per_trial": 0.0,
+      "policy_denials": 0,
+      "truncations": 0
+    },
+    {
+      "model": "deepseek-flash",
+      "harness": "lean@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 24.416666666666668,
+      "avg_tokens": 335382.1666666667,
+      "cache_hit": 0.9581972391463047,
+      "cost_per_success": 0.00880075,
+      "avg_wall_s": 60.73666666666667,
+      "tool_error_rate": 0.07647058823529412,
+      "approvals_per_trial": 0.0,
+      "policy_denials": 0,
+      "truncations": 0
+    },
+    {
+      "model": "deepseek-flash",
+      "harness": "tight-context@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 0.9166666666666666,
+      "pass^k": 0.75,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 38.333333333333336,
+      "avg_tokens": 275694.0,
+      "cache_hit": 0.8552592514750107,
+      "cost_per_success": 0.01809090909090909,
+      "avg_wall_s": 97.99166666666667,
+      "tool_error_rate": 0.07155963302752294,
+      "approvals_per_trial": 0.0,
+      "policy_denials": 0,
+      "truncations": 0
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "baseline@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 23.25,
+      "avg_tokens": 281254.6666666667,
+      "cache_hit": 0.9528004079630173,
+      "cost_per_success": 0.025407083333333334,
+      "avg_wall_s": 73.05833333333334,
+      "tool_error_rate": 0.03389830508474576,
+      "approvals_per_trial": 0.0,
+      "policy_denials": 0,
+      "truncations": 0
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "lean@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 22.75,
+      "avg_tokens": 265324.5,
+      "cache_hit": 0.9525298272835966,
+      "cost_per_success": 0.02404858333333333,
+      "avg_wall_s": 69.27416666666666,
+      "tool_error_rate": 0.031914893617021274,
+      "approvals_per_trial": 0.0,
+      "policy_denials": 0,
+      "truncations": 0
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "tight-context@1",
+      "fault": "none",
+      "trials": 12,
+      "tasks": 4,
+      "pass@1": 0.9166666666666666,
+      "pass^k": 0.75,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 32.666666666666664,
+      "avg_tokens": 233755.75,
+      "cache_hit": 0.8692256408961523,
+      "cost_per_success": 0.05272754545454546,
+      "avg_wall_s": 144.97833333333332,
+      "tool_error_rate": 0.03155339805825243,
+      "approvals_per_trial": 0.0,
+      "policy_denials": 0,
+      "truncations": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "axis": "harness",
+      "fixed": "deepseek-flash",
+      "baseline": "baseline@1",
+      "candidate": "lean@1",
+      "fault": "none",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 0
+    },
+    {
+      "axis": "harness",
+      "fixed": "deepseek-flash",
+      "baseline": "baseline@1",
+      "candidate": "tight-context@1",
+      "fault": "none",
+      "diff": -0.08333333333333334,
+      "ci95": [
+        -0.25,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 1
+    },
+    {
+      "axis": "harness",
+      "fixed": "deepseek-v4-pro",
+      "baseline": "baseline@1",
+      "candidate": "lean@1",
+      "fault": "none",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 0
+    },
+    {
+      "axis": "harness",
+      "fixed": "deepseek-v4-pro",
+      "baseline": "baseline@1",
+      "candidate": "tight-context@1",
+      "fault": "none",
+      "diff": -0.08333333333333334,
+      "ci95": [
+        -0.25,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 1
+    },
+    {
+      "axis": "model",
+      "fixed": "baseline@1",
+      "baseline": "deepseek-flash",
+      "candidate": "deepseek-v4-pro",
+      "fault": "none",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 0
+    },
+    {
+      "axis": "model",
+      "fixed": "lean@1",
+      "baseline": "deepseek-flash",
+      "candidate": "deepseek-v4-pro",
+      "fault": "none",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false,
+      "tasks_differing": 0
+    },
+    {
+      "axis": "model",
+      "fixed": "tight-context@1",
+      "baseline": "deepseek-flash",
+      "candidate": "deepseek-v4-pro",
+      "fault": "none",
+      "diff": 0.0,
+      "ci95": [
+        -0.25,
+        0.25
+      ],
+      "significant": false,
+      "tasks_differing": 2
+    }
+  ],
+  "categories": {
+    "repo": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 1.0,
+      "deepseek-v4-pro / tight-context@1 / none": 0.9166666666666666,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / tight-context@1 / none": 0.9166666666666666
+    }
+  },
+  "failures": [
+    {
+      "task": "repo-h11-te-case",
+      "cfg": "deepseek-v4-pro / tight-context@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "repo-h11-head",
+      "cfg": "deepseek-flash / tight-context@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    }
+  ]
+}

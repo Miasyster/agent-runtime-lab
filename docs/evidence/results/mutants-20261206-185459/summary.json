@@ -1,0 +1,504 @@
+{
+  "configs": [
+    {
+      "model": "deepseek-flash",
+      "harness": "baseline@1",
+      "fault": "none",
+      "trials": 120,
+      "tasks": 40,
+      "pass@1": 0.6583333333333333,
+      "pass^k": 0.55,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 38.9,
+      "avg_tokens": 799977.275,
+      "cache_hit": 0.9539551732911914,
+      "cost_per_success": 0.029871974683544304,
+      "avg_wall_s": 131.15908333333334,
+      "tool_error_rate": 0.07671282798833819,
+      "approvals_per_trial": 0.0,
+      "policy_denials": 1,
+      "truncations": 27,
+      "compactions": 50,
+      "compaction_fallbacks": 2
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "baseline@1",
+      "fault": "none",
+      "trials": 120,
+      "tasks": 40,
+      "pass@1": 0.875,
+      "pass^k": 0.825,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 28.766666666666666,
+      "avg_tokens": 516633.9,
+      "cache_hit": 0.9623852868015697,
+      "cost_per_success": 0.05218821904761905,
+      "avg_wall_s": 145.70791666666668,
+      "tool_error_rate": 0.10005452562704471,
+      "approvals_per_trial": 0.0,
+      "policy_denials": 0,
+      "truncations": 7,
+      "compactions": 17,
+      "compaction_fallbacks": 6
+    }
+  ],
+  "comparisons": [
+    {
+      "axis": "model",
+      "fixed": "baseline@1",
+      "baseline": "deepseek-flash",
+      "candidate": "deepseek-v4-pro",
+      "fault": "none",
+      "diff": 0.2166666666666667,
+      "ci95": [
+        0.09166666666666667,
+        0.35
+      ],
+      "significant": true,
+      "tasks_differing": 17
+    }
+  ],
+  "categories": {
+    "repo-attrs": {
+      "deepseek-v4-pro / baseline@1 / none": 0.9761904761904762,
+      "deepseek-flash / baseline@1 / none": 1.0
+    },
+    "repo-click": {
+      "deepseek-v4-pro / baseline@1 / none": 0.8333333333333334,
+      "deepseek-flash / baseline@1 / none": 0.7380952380952381
+    },
+    "repo-h11": {
+      "deepseek-v4-pro / baseline@1 / none": 0.8055555555555556,
+      "deepseek-flash / baseline@1 / none": 0.16666666666666666
+    }
+  },
+  "failures": [
+    {
+      "task": "mut-click-76022bb4",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-3e6b5408",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-attrs-2bb71b61",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-1c23ee93",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-5136e8ed",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider h11/tests (E             \nE             At index 15 diff: b'\\r' != b'C'\nE             Use -v to get more diff\n\nh11/tests/test_conne)"
+      ],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-e83fb8f2",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-76022bb4",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprec (/docs.pytest.org/en/stable/how-to/mark.html\n    @pytest.mark.stress\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/c)"
+      ],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-3e6b5408",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprec (pytest.mark.stress\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== )"
+      ],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-5136e8ed",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s1",
+      "status": "completed",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider h11/tests (                Use -v to get more diff\n\nh11/tests/test_connection.py:919: AssertionError\n----------------------------- )"
+      ],
+      "error": ""
+    },
+    {
+      "task": "mut-click-9e7f1b83",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-e83fb8f2",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-9e7f1b83",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s2",
+      "status": "completed",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprec (est.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.p)"
+      ],
+      "error": ""
+    },
+    {
+      "task": "mut-click-3e6b5408",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprec (nings.html\n=========================== short test summary info ============================\nFAILED tests/test_termui.py:)"
+      ],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-5136e8ed",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s2",
+      "status": "completed",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider h11/tests (                Use -v to get more diff\n\nh11/tests/test_connection.py:919: AssertionError\n----------------------------- )"
+      ],
+      "error": ""
+    },
+    {
+      "task": "mut-click-3e6b5408",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-90296b31",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-e83fb8f2",
+      "cfg": "deepseek-v4-pro / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-30bd5e62",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-88307ea1",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-5136e8ed",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider h11/tests (                Use -v to get more diff\n\nh11/tests/test_connection.py:919: AssertionError\n----------------------------- )"
+      ],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-1c23ee93",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-8cb08bb4",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-56624d3f",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-a1f109e1",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-bc887f5f",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-e83fb8f2",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-f3400591",
+      "cfg": "deepseek-flash / baseline@1 / none / s0",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-90296b31",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-76022bb4",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-fb2b6286",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-30bd5e62",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-56624d3f",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-1c23ee93",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-88307ea1",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-5136e8ed",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider h11/tests (E             \nE             At index 15 diff: b'\\r' != b'C'\nE             Use -v to get more diff\n\nh11/tests/test_conne)"
+      ],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-a7c8bb5b",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-a1f109e1",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-8cb08bb4",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-e83fb8f2",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider h11/tests (============ short test summary info ============================\nFAILED h11/tests/test_against_stdlib_http.py::test_h11)"
+      ],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-bc887f5f",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-f3400591",
+      "cfg": "deepseek-flash / baseline@1 / none / s1",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-4ffe1104",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "completed",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprec (est.mark.stress - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.p)"
+      ],
+      "error": ""
+    },
+    {
+      "task": "mut-click-11549b3b",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-3e6b5408",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprec (pytest.mark.stress\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== )"
+      ],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-90296b31",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-9e7f1b83",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-click-fb2b6286",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-30bd5e62",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-1c23ee93",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-88307ea1",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-8cb08bb4",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-56624d3f",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-a1f109e1",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-5136e8ed",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [
+        "command:python -m pytest -q -p no:cacheprovider h11/tests (                Use -v to get more diff\n\nh11/tests/test_connection.py:919: AssertionError\n----------------------------- )"
+      ],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-a7c8bb5b",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    },
+    {
+      "task": "mut-h11-e83fb8f2",
+      "cfg": "deepseek-flash / baseline@1 / none / s2",
+      "status": "suspended",
+      "failed_checks": [],
+      "error": "step budget exhausted (60 steps)"
+    }
+  ]
+}

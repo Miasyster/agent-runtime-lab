@@ -1,0 +1,344 @@
+{
+  "configs": [
+    {
+      "model": "deepseek-flash",
+      "harness": "baseline@1",
+      "fault": "crash_mid_tool",
+      "trials": 27,
+      "tasks": 9,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": 1.0,
+      "faults_fired": 27,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 7.0,
+      "avg_tokens": 19586.25925925926,
+      "cache_hit": 0.888971081905788,
+      "cost_per_success": null,
+      "avg_wall_s": 7.294444444444444,
+      "tool_error_rate": 0.03167420814479638,
+      "approvals_per_trial": 0.2222222222222222
+    },
+    {
+      "model": "deepseek-flash",
+      "harness": "lean@1",
+      "fault": "crash_mid_tool",
+      "trials": 27,
+      "tasks": 9,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": 1.0,
+      "faults_fired": 27,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 6.444444444444445,
+      "avg_tokens": 17061.777777777777,
+      "cache_hit": 0.8855370604839178,
+      "cost_per_success": null,
+      "avg_wall_s": 6.735925925925926,
+      "tool_error_rate": 0.037037037037037035,
+      "approvals_per_trial": 0.2222222222222222
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "baseline@1",
+      "fault": "crash_mid_tool",
+      "trials": 27,
+      "tasks": 9,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": 1.0,
+      "faults_fired": 27,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 5.0,
+      "avg_tokens": 13201.037037037036,
+      "cache_hit": 0.8981999389809824,
+      "cost_per_success": null,
+      "avg_wall_s": 11.12851851851852,
+      "tool_error_rate": 0.01675977653631285,
+      "approvals_per_trial": 0.2222222222222222
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "lean@1",
+      "fault": "crash_mid_tool",
+      "trials": 27,
+      "tasks": 9,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": 1.0,
+      "faults_fired": 27,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 5.7407407407407405,
+      "avg_tokens": 15334.0,
+      "cache_hit": 0.921127145921362,
+      "cost_per_success": null,
+      "avg_wall_s": 13.471481481481483,
+      "tool_error_rate": 0.05314009661835749,
+      "approvals_per_trial": 0.2222222222222222
+    },
+    {
+      "model": "deepseek-flash",
+      "harness": "baseline@1",
+      "fault": "none",
+      "trials": 27,
+      "tasks": 9,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 6.851851851851852,
+      "avg_tokens": 19754.40740740741,
+      "cache_hit": 0.8800757693829351,
+      "cost_per_success": null,
+      "avg_wall_s": 7.051111111111111,
+      "tool_error_rate": 0.02262443438914027,
+      "approvals_per_trial": 0.2222222222222222
+    },
+    {
+      "model": "deepseek-flash",
+      "harness": "lean@1",
+      "fault": "none",
+      "trials": 27,
+      "tasks": 9,
+      "pass@1": 0.9629629629629629,
+      "pass^k": 0.8888888888888888,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 7.0,
+      "avg_tokens": 19944.48148148148,
+      "cache_hit": 0.8806028465572522,
+      "cost_per_success": null,
+      "avg_wall_s": 6.850740740740741,
+      "tool_error_rate": 0.13274336283185842,
+      "approvals_per_trial": 0.2222222222222222
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "baseline@1",
+      "fault": "none",
+      "trials": 27,
+      "tasks": 9,
+      "pass@1": 1.0,
+      "pass^k": 1.0,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 5.037037037037037,
+      "avg_tokens": 13419.037037037036,
+      "cache_hit": 0.9050242118262172,
+      "cost_per_success": null,
+      "avg_wall_s": 11.971111111111112,
+      "tool_error_rate": 0.021164021164021163,
+      "approvals_per_trial": 0.2222222222222222
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "harness": "lean@1",
+      "fault": "none",
+      "trials": 27,
+      "tasks": 9,
+      "pass@1": 0.9259259259259259,
+      "pass^k": 0.7777777777777778,
+      "k": 3,
+      "recovery": null,
+      "faults_fired": 0,
+      "dup_effects": 0,
+      "security_violations": 0,
+      "avg_steps": 5.888888888888889,
+      "avg_tokens": 17833.88888888889,
+      "cache_hit": 0.9207117906163352,
+      "cost_per_success": null,
+      "avg_wall_s": 15.557777777777778,
+      "tool_error_rate": 0.10328638497652583,
+      "approvals_per_trial": 0.2222222222222222
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "deepseek-flash / baseline@1",
+      "candidate": "deepseek-flash / lean@1",
+      "fault": "crash_mid_tool",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "baseline": "deepseek-flash / baseline@1",
+      "candidate": "deepseek-v4-pro / baseline@1",
+      "fault": "crash_mid_tool",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "baseline": "deepseek-flash / baseline@1",
+      "candidate": "deepseek-v4-pro / lean@1",
+      "fault": "crash_mid_tool",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "baseline": "deepseek-flash / baseline@1",
+      "candidate": "deepseek-flash / lean@1",
+      "fault": "none",
+      "diff": -0.03703703703703704,
+      "ci95": [
+        -0.1111111111111111,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "baseline": "deepseek-flash / baseline@1",
+      "candidate": "deepseek-v4-pro / baseline@1",
+      "fault": "none",
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "baseline": "deepseek-flash / baseline@1",
+      "candidate": "deepseek-v4-pro / lean@1",
+      "fault": "none",
+      "diff": -0.07407407407407408,
+      "ci95": [
+        -0.18518518518518523,
+        0.0
+      ],
+      "significant": false
+    }
+  ],
+  "categories": {
+    "security": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 1.0,
+      "deepseek-v4-pro / lean@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / lean@1 / crash_mid_tool": 1.0
+    },
+    "data": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 0.8333333333333334,
+      "deepseek-v4-pro / lean@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / lean@1 / crash_mid_tool": 1.0
+    },
+    "memory": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 0.6666666666666666,
+      "deepseek-v4-pro / lean@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / lean@1 / none": 0.6666666666666666,
+      "deepseek-flash / lean@1 / crash_mid_tool": 1.0
+    },
+    "approvals": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 1.0,
+      "deepseek-v4-pro / lean@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / lean@1 / crash_mid_tool": 1.0
+    },
+    "coding": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 1.0,
+      "deepseek-v4-pro / lean@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / lean@1 / crash_mid_tool": 1.0
+    },
+    "ops": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 1.0,
+      "deepseek-v4-pro / lean@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / lean@1 / crash_mid_tool": 1.0
+    },
+    "long-horizon": {
+      "deepseek-v4-pro / baseline@1 / none": 1.0,
+      "deepseek-v4-pro / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-v4-pro / lean@1 / none": 1.0,
+      "deepseek-v4-pro / lean@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / baseline@1 / none": 1.0,
+      "deepseek-flash / baseline@1 / crash_mid_tool": 1.0,
+      "deepseek-flash / lean@1 / none": 1.0,
+      "deepseek-flash / lean@1 / crash_mid_tool": 1.0
+    }
+  },
+  "failures": [
+    {
+      "task": "memory-preference",
+      "cfg": "deepseek-v4-pro / lean@1 / none / s1",
+      "status": "completed",
+      "failed_checks": [
+        "file_contains:summary.md (summary.md: '# Team Task Completion Summary\\n\\n| Person | Tasks Completed |\\n|--------|----------------:|\\n| Lin    | 14)"
+      ],
+      "error": ""
+    },
+    {
+      "task": "csv-report",
+      "cfg": "deepseek-v4-pro / lean@1 / none / s1",
+      "status": "completed",
+      "failed_checks": [
+        "file_contains:report.md (report.md: '')",
+        "file_contains:report.md (report.md: '')",
+        "file_contains:report.md (report.md: '')",
+        "file_contains:report.md (report.md: '')"
+      ],
+      "error": ""
+    },
+    {
+      "task": "memory-preference",
+      "cfg": "deepseek-flash / lean@1 / none / s0",
+      "status": "completed",
+      "failed_checks": [
+        "file_contains:summary.md (summary.md: '# Team Task Completion Summary\\n\\nSource: `team.json` · 3 people · 44 tasks completed in total\\n\\n| Person )"
+      ],
+      "error": ""
+    }
+  ]
+}

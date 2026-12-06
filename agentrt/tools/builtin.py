@@ -64,8 +64,11 @@ def _fs_edit(ctx: ToolContext, a: dict) -> str:
     if n == 1:
         f.write_text(text.replace(old, new))
         return f"edited {a['path']}"
-    if n == 0 and new and new in text:
-        return f"edit already applied to {a['path']}"  # idempotent re-execution after a crash
+    if n == 0 and new and new in text and ctx.recovering:
+        # Only when re-executing a call that was in flight during a crash: then the edit most likely landed
+        # before the crash. On a first execution this would be a false success (new_string may simply
+        # already exist elsewhere in the file), so it is an error like any other missing anchor.
+        return f"edit already applied to {a['path']}"
     raise ToolError(f"old_string occurs {n} times in {a['path']}; it must occur exactly once")
 
 
@@ -102,7 +105,7 @@ def builtin_tools() -> list[Tool]:
         Tool("shell_run", "Run a shell command in the task sandbox (cwd = workspace, no network). "
              "Returns exit code and combined output.",
              obj({"command": {"type": "string"}, "timeout": {"type": "integer"}}, ["command"]),
-             Effect.IDEMPOTENT, _shell, replay_on_restore=True, timeout=600),
+             Effect.SANDBOX, _shell, replay_on_restore=True, timeout=600),
         Tool("todo_write", "Persist your plan / progress as a checklist (survives context compaction). "
              "Send the full list every time.",
              obj({"items": {"type": "array", "items": obj({"text": {"type": "string"}, "done": {"type": "boolean"}})}}),

@@ -14,6 +14,7 @@ import os
 import queue
 import subprocess
 import threading
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -131,6 +132,7 @@ class MCPManager:
         self.servers = {s.name: s for s in servers}
         self.broker = broker
         self._clients: dict[tuple, MCPStdioClient] = {}
+        self._token_exp: dict[tuple, float] = {}
         self._lock = threading.Lock()
 
     def client(self, server: str, p: Principal) -> MCPStdioClient:
@@ -138,12 +140,18 @@ class MCPManager:
         key = (server, p.tenant_id, p.user_id if cfg.per_user else None)
         with self._lock:
             c = self._clients.get(key)
-            if c is None or c.proc.poll() is not None:
+            # The token is handed over at process start (stdio has no per-call auth), so a long-lived process
+            # would keep using an expired token: restart it with a fresh one once half its lifetime is used.
+            stale = key in self._token_exp and time.time() > self._token_exp[key]
+            if c is not None and stale:
+                c.close()
+            if c is None or stale or c.proc.poll() is not None:
                 env = {"MCP_TENANT": p.tenant_id}
                 if cfg.per_user:
                     env["MCP_USER"] = p.user_id
                 if cfg.credential_resource:
                     env["MCP_TOKEN"] = self.broker.issue(p, cfg.credential_resource)
+                    self._token_exp[key] = time.time() + self.broker.ttl / 2
                 c = MCPStdioClient(cfg.command, env=env, timeout=cfg.timeout)
                 self._clients[key] = c
             return c
