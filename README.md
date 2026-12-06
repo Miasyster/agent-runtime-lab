@@ -175,7 +175,7 @@ API：`POST /v1/runs`、`GET /v1/runs/{id}`（状态、用量、待审批调用�
 ## 证据与复现
 
 - **逐 trial 数据**：每轮实验的 `trials.jsonl`（每个 trial 的通过情况、步数、tokens、成本、失败原因）、`report.md` 和 `summary.json` 都在 [`docs/evidence/results/`](docs/evidence/results/)，与 README 的结果表一一对应。用 `agentrt bench report docs/evidence/results/<实验>/trials.jsonl` 可以从原始数据重新算出表格和置信区间。
-- **完整事件轨迹**：每个 trial 的完整事件日志（约 30 MB）作为 [GitHub Release](../../releases) 附件发布，下载后可以逐步回放任何一次失败。
+- **完整事件轨迹**：每个 trial 的完整事件日志（约 30 MB）作为 [GitHub Release v0.1.0](https://github.com/Miasyster/agent-runtime-lab/releases/tag/v0.1.0) 附件发布，下载后可以逐步回放任何一次失败。
 - **30 分钟 soak 测试**：`bench/soak.py run --minutes 33 --kill-at 20`（需要 docker，不消耗 token）。测量结果在 [`docs/evidence/soak.json`](docs/evidence/soak.json)，包括每次 MCP 调用时的进程号和 token 过期时间；逐事件时间线在 [`docs/evidence/soak-events.jsonl`](docs/evidence/soak-events.jsonl)。模型由确定性 playbook 代替：这个测试验证的是 runtime 在长时间运行、进程被杀、凭证过期下的行为，不是模型能力。
 - **关于 git 历史**：仓库在开发完成后才首次提交，前面的迭代过程（包括 6 个缺陷的发现和修复）没有逐次提交；发布前改写作者邮箱时，提交时间也被重置成了同一时刻。因此这些缺陷的证据是上表列出的回归测试，以及 `docs/evidence/` 里修复前后两轮实验的数据（例如 `hard-20261206-115549` 是作废的那一轮，`hard-20261206-130210` 是修复后重跑的那一轮），而不是 git 历史。发布之后的修改都是正常的增量提交。
 
