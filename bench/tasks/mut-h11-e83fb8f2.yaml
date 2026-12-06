@@ -1,0 +1,56 @@
+id: mut-h11-e83fb8f2
+category: repo-h11
+difficulty: hard
+prompt: "Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall\
+  \ it, or copy it from anywhere else). One of our internal checks started failing:\n\n```python\ndef test_h11_as_client()\
+  \ -> None:\n    with socket_server(SingleMindedRequestHandler) as httpd:\n        with closing(socket.create_connection(httpd.server_address))\
+  \ as s:  # type: ignore[arg-type]\n            c = h11.Connection(h11.CLIENT)\n\n            s.sendall(\n              \
+  \  c.send(\n                    h11.Request(\n                        method=\"GET\", target=\"/foo\", headers=[(\"Host\"\
+  , \"localhost\")]\n                    )\n                )\n            )\n            s.sendall(c.send(h11.EndOfMessage()))\n\
+  \n            data = bytearray()\n            while True:\n                event = c.next_event()\n                print(event)\n\
+  \                if event is h11.NEED_DATA:\n                    # Use a small read buffer to make things more challenging\n\
+  \                    # and exercise more paths :-)\n                    c.receive_data(s.recv(10))\n                   \
+  \ continue\n                if type(event) is h11.Response:\n                    assert event.status_code == 200\n     \
+  \           if type(event) is h11.Data:\n                    data += event.data\n                if type(event) is h11.EndOfMessage:\n\
+  \                    break\n            assert bytes(data) == test_file_data\n```\n\nIt fails with:\n\n```\nh11._util.RemoteProtocolError:\
+  \ peer unexpectedly closed connection\ndef test_h11_as_client() -> None:\n>                   event = c.next_event()\n_\
+  \ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nself = <h11._connection.Connection object\
+  \ at 0xffffa57392b0>\n>                   raise RemoteProtocolError(\"peer unexpectedly closed connection\")\nE        \
+  \           h11._util.RemoteProtocolError: peer unexpectedly closed connection\n```\n\n4 other check(s) in the same suite\
+  \ fail as well. Our test suite is not part of this repository; pytest is available if you want to write your own tests.\
+  \ Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is."
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_receivebuffer.py
+  old: |2
+                self._multiple_lines_search = max(0, len(self._data) - 2)
+  new: |2
+                self._multiple_lines_search = max(0, len(self._data) + 2)
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_receivebuffer.py
+    old_string: |2
+                  self._multiple_lines_search = max(0, len(self._data) + 2)
+    new_string: |2
+                  self._multiple_lines_search = max(0, len(self._data) - 2)
+meta:
+  mutation: arith
+  file: h11/_receivebuffer.py
+  line: 120
+  failing_tests: 5
+  library: h11 0.16.0 (MIT)

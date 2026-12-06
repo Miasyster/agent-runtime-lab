@@ -1,0 +1,92 @@
+id: mut-click-11549b3b
+category: repo-click
+difficulty: hard
+prompt: |-
+  Bug report against the vendored `click` package in this repository (fix the library in place; do not replace it, reinstall it, or copy it from anywhere else). One of our internal checks started failing:
+
+  ```python
+  def test_context_pushing():
+      rv = []
+
+      @click.command()
+      def cli():
+          pass
+
+      ctx = click.Context(cli)
+
+      @ctx.call_on_close
+      def test_callback():
+          rv.append(42)
+
+      with ctx.scope(cleanup=False):
+          # Internal
+          assert ctx._depth == 2
+
+      assert rv == []
+
+      with ctx.scope():
+          # Internal
+          assert ctx._depth == 1
+
+      assert rv == [42]
+  ```
+
+  It fails with:
+
+  ```
+  assert 2 == 1
+   +  where 2 = <click.core.Context object at 0xffff8e8d0aa0>._depth
+  def test_context_pushing():
+  >           assert ctx._depth == 1
+  E           assert 2 == 1
+  E            +  where 2 = <click.core.Context object at 0xffff8e8d0aa0>._depth
+  ```
+
+  3 other check(s) in the same suite fail as well. Our test suite is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is.
+base: ../vendor/click-8.5.1
+patch:
+- path: click/core.py
+  old: |2
+                if not cleanup:
+  new: |2
+                if cleanup:
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprecations.py -k 'not test_stress_' --deselect=tests/test_utils/test__expand_args.py::test_expand_args
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]'
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/click-8.5.1-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: click/core.py
+    old_string: |2
+                  if cleanup:
+    new_string: |2
+                  if not cleanup:
+meta:
+  mutation: not
+  file: click/core.py
+  line: 607
+  failing_tests: 4
+  library: click 8.5.1 (BSD-3-Clause)

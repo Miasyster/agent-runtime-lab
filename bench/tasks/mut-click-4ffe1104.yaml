@@ -1,0 +1,107 @@
+id: mut-click-4ffe1104
+category: repo-click
+difficulty: hard
+prompt: |-
+  Bug report against the vendored `click` package in this repository (fix the library in place; do not replace it, reinstall it, or copy it from anywhere else). One of our internal checks started failing:
+
+  ```python
+  def test_file_lazy_mode(runner, tmp_path):
+      do_io = False
+
+      @click.command()
+      @click.option("--file", type=click.File("w"))
+      def input(file):
+          if do_io:
+              file.write("Hello World!\n")
+
+      @click.command()
+      @click.option("--file", type=click.File("r"))
+      def output(file):
+          pass
+
+      example = tmp_path / "example.txt"
+      example.mkdir()
+
+      do_io = True
+      result_in = runner.invoke(input, [f"--file={example}"])
+      assert result_in.exit_code == 1
+
+      do_io = False
+      result_in = runner.invoke(input, [f"--file={example}"])
+      assert result_in.exit_code == 0
+
+      result_out = runner.invoke(output, [f"--file={example}"])
+      assert result_out.exception
+
+      @click.command()
+      @click.option("--file", type=click.File("w", lazy=False))
+      def input_non_lazy(file):
+          file.write("Hello World!\n")
+
+      non_lazy = tmp_path / "non_lazy.txt"
+      non_lazy.mkdir()
+      result_in = runner.invoke(input_non_lazy, [f"--file={non_lazy}"])
+      assert result_in.exit_code == 2
+      assert f"Invalid value for '--file': '{non_lazy}'" in result_in.output
+  ```
+
+  It fails with:
+
+  ```
+  assert 2 == 1
+   +  where 2 = <Result SystemExit(2)>.exit_code
+  runner = <click.testing.CliRunner object at 0xffffb1653a40>
+  tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_file_lazy_mode0')
+  >       assert result_in.exit_code == 1
+  E       assert 2 == 1
+  E        +  where 2 = <Result SystemExit(2)>.exit_code
+  ```
+
+  Our test suite is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is.
+base: ../vendor/click-8.5.1
+patch:
+- path: click/types.py
+  old: |2
+            if os.fspath(value) == "-":
+  new: |2
+            if os.fspath(value) != "-":
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprecations.py -k 'not test_stress_' --deselect=tests/test_utils/test__expand_args.py::test_expand_args
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]'
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/click-8.5.1-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: click/types.py
+    old_string: |2
+              if os.fspath(value) != "-":
+    new_string: |2
+              if os.fspath(value) == "-":
+meta:
+  mutation: cmp:Eq
+  file: click/types.py
+  line: 978
+  failing_tests: 1
+  library: click 8.5.1 (BSD-3-Clause)

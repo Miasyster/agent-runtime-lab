@@ -23,3 +23,7 @@ include = ["agentrt*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+# third-party code vendored verbatim for repository-level benchmark tasks
+extend-exclude = ["bench/vendor"]

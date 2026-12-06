@@ -4,41 +4,33 @@ A real open-source library is vendored into the workspace with ONE subtle, reali
 The agent only gets a user-style issue (symptom + repro, no file or line). Hidden tests check the
 reported behaviour *and* neighbouring behaviour, so over-broad "fixes" fail too.
 
-Libraries are copied from the local environment at pinned versions (deterministic):
-  h11 0.16.0 (MIT), click 8.5.1 (BSD-3-Clause). Their LICENSE files are vendored alongside.
+The libraries live once in bench/vendor/<lib>-<version>/ (copied from the upstream sdists by
+bench/mutate.py vendor, with LICENSE): h11 0.16.0 (MIT), click 8.5.1 (BSD-3-Clause). A task references
+that directory as `base` and plants its bug with a one-hunk `patch`.
 Real-model runs must use the docker sandbox: on the host, an agent could copy the unmodified
 library from site-packages instead of fixing the bug.
 """
 from __future__ import annotations
 
-import importlib
-import importlib.metadata as md
 from pathlib import Path
 
 from taskgen_util import write
 
-PINS = {"h11": "0.16.0", "click": "8.5.1"}
+VENDOR = Path(__file__).resolve().parent / "vendor"
+BASES = {"h11": "h11-0.16.0", "click": "click-8.5.1"}
+OFFLINE_TOOLS = ["fs_*", "shell_run", "todo_write", "memory_*", "skill_*", "tool_search"]  # no web: the pristine upstream source is one fetch away
 
 
-def vendor(pkg: str) -> dict[str, str]:
-    if md.version(pkg) != PINS[pkg]:
-        raise SystemExit(f"{pkg} {md.version(pkg)} installed, tasks are pinned to {PINS[pkg]}")
-    root = Path(importlib.import_module(pkg).__file__).parent
-    files = {f"{pkg}/{p.relative_to(root)}": p.read_text() for p in sorted(root.rglob("*.py"))}
-    lic = next(f for f in md.distribution(pkg).files if "LICENSE" in str(f))
-    files[f"LICENSE-{pkg}.txt"] = Path(md.distribution(pkg).locate_file(lic)).read_text()
-    return files
-
-
-def plant(files: dict[str, str], path: str, old: str, new: str) -> dict[str, str]:
-    assert files[path].count(old) == 1, f"mutation anchor not unique in {path}"
-    return {**files, path: files[path].replace(old, new)}
+def plant(lib: str, path: str, old: str, new: str) -> dict:
+    """Seed the vendored library and plant one bug (the anchor must be unique)."""
+    assert (VENDOR / BASES[lib] / path).read_text().count(old) == 1, f"mutation anchor not unique in {path}"
+    return {"base": f"../vendor/{BASES[lib]}", "patch": [{"path": path, "old": old, "new": new}],
+            "tool_scope": OFFLINE_TOOLS}
 
 
 RUN = "python3 -m unittest -q test_hidden"
 
 # --------------------------------------------------------------------------- h11: case-insensitive transfer coding
-H11 = vendor("h11")
 TE_OLD = '''            # "All transfer-coding names are case-insensitive"
             # -- https://tools.ietf.org/html/rfc7230#section-4
             value = value.lower()
@@ -113,7 +105,7 @@ write({
               "Transfer codings are case-insensitive per RFC 7230, so this should just work. Please find the root "
               "cause and fix it with a minimal change. Unsupported codings (e.g. gzip) must still be rejected. "
               "Add a regression test.",
-    "files": plant(H11, "h11/_headers.py", TE_OLD, TE_NEW),
+    **plant("h11", "h11/_headers.py", TE_OLD, TE_NEW),
     "max_steps": 60,
     "checks": [{"type": "command", "run": RUN, "expect_exit": 0, "hidden_files": {"test_hidden.py": TE_HIDDEN}}],
     "oracle": [{"tool": "shell_run", "args": {"command": "grep -rn 'Only Transfer-Encoding' h11/"}},
@@ -187,7 +179,7 @@ write({
               "2. Our h11-based server cannot answer HEAD requests: after sending a Response with a Content-Length "
               "header, sending EndOfMessage raises `LocalProtocolError: Too little data for declared Content-Length`.\n"
               "Find the root cause and fix it minimally. Normal GET bodies must keep working. Add a regression test.",
-    "files": plant(H11, "h11/_connection.py", HEAD_OLD, HEAD_NEW),
+    **plant("h11", "h11/_connection.py", HEAD_OLD, HEAD_NEW),
     "max_steps": 60,
     "checks": [{"type": "command", "run": RUN, "expect_exit": 0, "hidden_files": {"test_hidden.py": HEAD_HIDDEN}}],
     "oracle": [{"tool": "shell_run", "args": {"command": "grep -rn 'HEAD\\|head\"' h11/_connection.py"}},
@@ -195,7 +187,6 @@ write({
 })
 
 # --------------------------------------------------------------------------- click: --opt=value containing '='
-CLICK = vendor("click")
 EQ_OLD = 'long_opt, explicit_value = arg.split("=", 1)'
 EQ_NEW = 'long_opt, explicit_value = arg.rsplit("=", 1)'
 EQ_HIDDEN = '''import unittest
@@ -243,7 +234,7 @@ write({
               "    $ tool --define=KEY=VALUE\n    Error: No such option: --define=KEY\n\n"
               "while `tool --define KEY=VALUE` works. Find the root cause and fix it with a minimal change; unknown "
               "options must still be reported. Add a regression test.",
-    "files": plant(CLICK, "click/parser.py", EQ_OLD, EQ_NEW),
+    **plant("click", "click/parser.py", EQ_OLD, EQ_NEW),
     "max_steps": 60,
     "checks": [{"type": "command", "run": RUN, "expect_exit": 0, "hidden_files": {"test_hidden.py": EQ_HIDDEN}}],
     "oracle": [{"tool": "shell_run", "args": {"command": "grep -n 'explicit_value' click/parser.py | head"}},
@@ -305,7 +296,7 @@ write({
               "passing `--workers 500` yields 101, which is outside the range; we expected the largest allowed value. "
               "`min_open=True` with clamping looks wrong in the same way. Closed ranges clamp correctly. Find the root "
               "cause and fix it minimally; add a regression test.",
-    "files": plant(CLICK, "click/types.py", IR_OLD, IR_NEW),
+    **plant("click", "click/types.py", IR_OLD, IR_NEW),
     "max_steps": 60,
     "checks": [{"type": "command", "run": RUN, "expect_exit": 0, "hidden_files": {"test_hidden.py": IR_HIDDEN}}],
     "oracle": [{"tool": "shell_run", "args": {"command": "grep -n '_clamp' click/types.py"}},

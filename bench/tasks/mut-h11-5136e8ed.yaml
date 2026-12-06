@@ -1,0 +1,59 @@
+id: mut-h11-5136e8ed
+category: repo-h11
+difficulty: hard
+prompt: "Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall\
+  \ it, or copy it from anywhere else). One of our internal checks started failing:\n\n```python\ndef test_HEAD_framing_headers()\
+  \ -> None:\n    def setup(method: bytes, http_version: bytes) -> Connection:\n        c = Connection(SERVER)\n        c.receive_data(\n\
+  \            method + b\" / HTTP/\" + http_version + b\"\\r\\n\" + b\"Host: example.com\\r\\n\\r\\n\"\n        )\n     \
+  \   assert type(c.next_event()) is Request\n        assert type(c.next_event()) is EndOfMessage\n        return c\n\n  \
+  \  for method in [b\"GET\", b\"HEAD\"]:\n        # No Content-Length, HTTP/1.1 peer, should use chunked\n        c = setup(method,\
+  \ b\"1.1\")\n        assert (\n            c.send(Response(status_code=200, headers=[])) == b\"HTTP/1.1 200 \\r\\n\"\n \
+  \           b\"Transfer-Encoding: chunked\\r\\n\\r\\n\"\n        )\n\n        # No Content-Length, HTTP/1.0 peer, frame\
+  \ with connection: close\n        c = setup(method, b\"1.0\")\n        assert (\n            c.send(Response(status_code=200,\
+  \ headers=[])) == b\"HTTP/1.1 200 \\r\\n\"\n            b\"Connection: close\\r\\n\\r\\n\"\n        )\n\n        # Content-Length\
+  \ + Transfer-Encoding, TE wins\n        c = setup(method, b\"1.1\")\n        assert (\n            c.send(\n           \
+  \     Response(\n                    status_code=200,\n                    headers=[\n                        (\"Content-Length\"\
+  , \"100\"),\n                        (\"Transfer-Encoding\", \"chunked\"),\n                    ],\n                )\n\
+  \            )\n            == b\"HTTP/1.1 200 \\r\\n\"\n            b\"Transfer-Encoding: chunked\\r\\n\\r\\n\"\n     \
+  \   )\n```\n\nIt fails with:\n\n```\nAssertionError: assert b'HTTP/1.1 200 \\r\\n\\r\\n' == b'HTTP/1.1 20...close\\r\\n\\\
+  r\\n'\n  At index 15 diff: b'\\r' != b'C'\n  Use -v to get more diff\ndef test_HEAD_framing_headers() -> None:\n>      \
+  \     assert (\nE           AssertionError: assert b'HTTP/1.1 200 \\r\\n\\r\\n' == b'HTTP/1.1 20...close\\r\\n\\r\\n'\n\
+  E             \nE             At index 15 diff: b'\\r' != b'C'\nE             Use -v to get more diff\n```\n\n2 other check(s)\
+  \ in the same suite fail as well. Our test suite is not part of this repository; pytest is available if you want to write\
+  \ your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly\
+  \ as it is."
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_connection.py
+  old: |2
+            if not self._cstate.keep_alive or need_close:
+  new: |2
+            if not self._cstate.keep_alive and need_close:
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_connection.py
+    old_string: |2
+              if not self._cstate.keep_alive and need_close:
+    new_string: |2
+              if not self._cstate.keep_alive or need_close:
+meta:
+  mutation: bool:or
+  file: h11/_connection.py
+  line: 647
+  failing_tests: 3
+  library: h11 0.16.0 (MIT)

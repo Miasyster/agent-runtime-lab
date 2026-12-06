@@ -1,0 +1,111 @@
+id: mut-click-d81a2c12
+category: repo-click
+difficulty: hard
+prompt: |-
+  Bug report against the vendored `click` package in this repository (fix the library in place; do not replace it, reinstall it, or copy it from anywhere else). One of our internal checks started failing:
+
+  ```python
+  def test_path_option(runner, tmp_path):
+      @click.command()
+      @click.option("-O", type=click.Path(file_okay=False, exists=True, writable=True))
+      def write_to_dir(o):
+          with open(os.path.join(o, "foo.txt"), "wb") as f:
+              f.write(b"meh\n")
+
+      test_dir = tmp_path / "test"
+      test_dir.mkdir()
+
+      result = runner.invoke(write_to_dir, ["-O", str(test_dir)])
+      assert not result.exception
+
+      with open(test_dir / "foo.txt", "rb") as f:
+          assert f.read() == b"meh\n"
+
+      result = runner.invoke(write_to_dir, ["-O", str(test_dir / "foo.txt")])
+      assert "is a file" in result.output
+
+      @click.command()
+      @click.option("-f", type=click.Path(exists=True))
+      def showtype(f):
+          click.echo(f"is_file={os.path.isfile(f)}")
+          click.echo(f"is_dir={os.path.isdir(f)}")
+
+      result = runner.invoke(showtype, ["-f", str(tmp_path / "xxx")])
+      assert "does not exist" in result.output
+
+      result = runner.invoke(showtype, ["-f", str(tmp_path)])
+      assert "is_file=False" in result.output
+      assert "is_dir=True" in result.output
+
+      @click.command()
+      @click.option("-f", type=click.Path())
+      def exists(f):
+          click.echo(f"exists={os.path.exists(f)}")
+
+      result = runner.invoke(exists, ["-f", str(tmp_path / "xxx")])
+      assert "exists=False" in result.output
+
+      result = runner.invoke(exists, ["-f", str(tmp_path)])
+      assert "exists=True" in result.output
+  ```
+
+  It fails with:
+
+  ```
+  assert not SystemExit(2)
+   +  where SystemExit(2) = <Result SystemExit(2)>.exception
+  runner = <click.testing.CliRunner object at 0xffff90f9b9e0>
+  tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_path_option0')
+  >       assert not result.exception
+  E       assert not SystemExit(2)
+  E        +  where SystemExit(2) = <Result SystemExit(2)>.exception
+  ```
+
+  5 other check(s) in the same suite fail as well. Our test suite is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is.
+base: ../vendor/click-8.5.1
+patch:
+- path: click/types.py
+  old: |2
+                if not self.dir_okay and stat.S_ISDIR(st.st_mode):
+  new: |2
+                if not self.dir_okay or stat.S_ISDIR(st.st_mode):
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprecations.py -k 'not test_stress_' --deselect=tests/test_utils/test__expand_args.py::test_expand_args
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]'
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/click-8.5.1-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: click/types.py
+    old_string: |2
+                  if not self.dir_okay or stat.S_ISDIR(st.st_mode):
+    new_string: |2
+                  if not self.dir_okay and stat.S_ISDIR(st.st_mode):
+meta:
+  mutation: bool:and
+  file: click/types.py
+  line: 1197
+  failing_tests: 6
+  library: click 8.5.1 (BSD-3-Clause)

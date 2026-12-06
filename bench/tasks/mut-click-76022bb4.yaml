@@ -1,0 +1,107 @@
+id: mut-click-76022bb4
+category: repo-click
+difficulty: hard
+prompt: |-
+  Bug report against the vendored `click` package in this repository (fix the library in place; do not replace it, reinstall it, or copy it from anywhere else). One of our internal checks started failing:
+
+  ```python
+  @pytest.mark.parametrize(
+      ("flag_type", "args", "expect_output"),
+      [
+          (str, [], "Default\n"),
+          (str, ["--theflag"], "FlagValue\n"),
+          (str, ["--theflag", "value"], "value\n"),
+          (int, [], "0\n"),
+          (int, ["--theflag"], "1\n"),
+          (int, ["--theflag", "2"], "2\n"),
+      ],
+  )
+  def test_flag_value_on_option_with_zero_or_one_args(flag_type, args, expect_output):
+      """An option with flag_value and is_flag=False can be omitted or used with 0 or 1
+      args.
+      """
+      if flag_type is str:
+          flagopt = click.option(
+              "--theflag",
+              type=str,
+              is_flag=False,
+              flag_value="FlagValue",
+              default="Default",
+          )
+      elif flag_type is int:
+          flagopt = click.option(
+              "--theflag", type=int, is_flag=False, flag_value=1, default=0
+          )
+      else:
+          raise NotImplementedError(flag_type)
+
+      @click.command()
+      @flagopt
+      def cmd(theflag):
+          click.echo(theflag)
+
+      runner = CliRunner()
+      result = runner.invoke(cmd, args)
+      assert result.exit_code == 0
+      assert result.output == expect_output
+  ```
+
+  It fails with:
+
+  ```
+  assert 2 == 0
+   +  where 2 = <Result SystemExit(2)>.exit_code
+  flag_type = <class 'int'>, args = ['--theflag'], expect_output = '1\n'
+  >       assert result.exit_code == 0
+  E       assert 2 == 0
+  E        +  where 2 = <Result SystemExit(2)>.exit_code
+  ```
+
+  1 other check(s) in the same suite fail as well. Our test suite is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is.
+base: ../vendor/click-8.5.1
+patch:
+- path: click/core.py
+  old: |2
+                needs_value = flag_value is not UNSET or self.default is UNSET
+  new: |2
+                needs_value = flag_value is UNSET or self.default is UNSET
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprecations.py -k 'not test_stress_' --deselect=tests/test_utils/test__expand_args.py::test_expand_args
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]'
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/click-8.5.1-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: click/core.py
+    old_string: |2
+                  needs_value = flag_value is UNSET or self.default is UNSET
+    new_string: |2
+                  needs_value = flag_value is not UNSET or self.default is UNSET
+meta:
+  mutation: cmp:IsNot
+  file: click/core.py
+  line: 3111
+  failing_tests: 2
+  library: click 8.5.1 (BSD-3-Clause)

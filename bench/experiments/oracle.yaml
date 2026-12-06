@@ -7,4 +7,6 @@ harnesses: [baseline@1]
 faults: [none, crash_mid_tool, crash_after_effect, lost_workspace, flaky_model]
 seeds: 2
 parallel: 8
-sandbox: local
+sandbox: docker
+# same image as real-model runs: repo tasks grade with pytest + hypothesis
+docker_image: agentrt-bench-py:3.12

@@ -1,0 +1,70 @@
+id: mut-attrs-7604f801
+category: repo-attrs
+difficulty: hard
+prompt: |-
+  Bug report against the vendored `attrs` package in this repository (fix the library in place; do not replace it, reinstall it, or copy it from anywhere else). One of our internal checks started failing:
+
+  ```python
+  def test_fail(self):
+      """
+      Propagates the underlying conversion error when conversion fails.
+      """
+      c = optional(int)
+
+      with pytest.raises(ValueError):
+          c("not_an_int")
+  ```
+
+  It fails with:
+
+  ```
+  Failed: DID NOT RAISE <class 'ValueError'>
+  self = <tests.test_converters.TestOptional object at 0xffff99cb2db0>
+  >       with pytest.raises(ValueError):
+  E       Failed: DID NOT RAISE <class 'ValueError'>
+  ```
+
+  2 other check(s) in the same suite fail as well. Our test suite is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is.
+base: ../vendor/attrs-26.1.0
+patch:
+- path: attr/converters.py
+  old: |2
+            def optional_converter(val):
+                if val is None:
+                    return None
+  new: |2
+            def optional_converter(val):
+                if val is not None:
+                    return None
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/attrs-26.1.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: attr/converters.py
+    old_string: |2
+              def optional_converter(val):
+                  if val is not None:
+                      return None
+    new_string: |2
+              def optional_converter(val):
+                  if val is None:
+                      return None
+meta:
+  mutation: cmp:Is
+  file: attr/converters.py
+  line: 46
+  failing_tests: 3
+  library: attrs 26.1.0 (MIT)

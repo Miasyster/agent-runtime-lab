@@ -1,0 +1,52 @@
+id: mut-h11-bc887f5f
+category: repo-h11
+difficulty: hard
+prompt: "Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall\
+  \ it, or copy it from anywhere else). One of our internal checks started failing:\n\n```python\ndef test_h11_as_server()\
+  \ -> None:\n    with socket_server(H11RequestHandler) as httpd:\n        host, port = httpd.server_address\n        url\
+  \ = f\"http://{host}:{port}/some-path\"  # type: ignore[str-bytes-safe]\n        with closing(urlopen(url)) as f:\n    \
+  \        assert f.getcode() == 200\n            data = f.read()\n    info = json.loads(data.decode(\"ascii\"))\n    print(info)\n\
+  \    assert info[\"method\"] == \"GET\"\n    assert info[\"target\"] == \"/some-path\"\n    assert \"urllib\" in info[\"\
+  headers\"][\"user-agent\"]\n```\n\nIt fails with:\n\n```\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1\
+  \ (char 0)\ndef test_h11_as_server() -> None:\n>       info = json.loads(data.decode(\"ascii\"))\n_ _ _ _ _ _ _ _ _ _ _\
+  \ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\
+  \ _ _ _ _ _ _ _ _ _ _ _ \nself = <json.decoder.JSONDecoder object at 0xffffb743e930>, s = '', idx = 0\n>           raise\
+  \ JSONDecodeError(\"Expecting value\", s, err.value) from None\nE           json.decoder.JSONDecodeError: Expecting value:\
+  \ line 1 column 1 (char 0)\n```\n\n3 other check(s) in the same suite fail as well. Our test suite is not part of this repository;\
+  \ pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other\
+  \ behaviour of the library must stay exactly as it is."
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_writers.py
+  old: |2
+            if not data:
+  new: |2
+            if data:
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_writers.py
+    old_string: |2
+              if data:
+    new_string: |2
+              if not data:
+meta:
+  mutation: not
+  file: h11/_writers.py
+  line: 105
+  failing_tests: 4
+  library: h11 0.16.0 (MIT)

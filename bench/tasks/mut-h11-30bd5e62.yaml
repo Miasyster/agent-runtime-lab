@@ -1,0 +1,61 @@
+id: mut-h11-30bd5e62
+category: repo-h11
+difficulty: hard
+prompt: "Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall\
+  \ it, or copy it from anywhere else). One of our internal checks started failing:\n\n```python\ndef test_automatic_transfer_encoding_in_response()\
+  \ -> None:\n    # Check that in responses, the user can specify either Transfer-Encoding:\n    # chunked or no framing at\
+  \ all, and in both cases we automatically select\n    # the right option depending on whether the peer speaks HTTP/1.0 or\n\
+  \    # HTTP/1.1\n    for user_headers in [\n        [(\"Transfer-Encoding\", \"chunked\")],\n        [],\n        # In fact,\
+  \ this even works if Content-Length is set,\n        # because if both are set then Transfer-Encoding wins\n        [(\"\
+  Transfer-Encoding\", \"chunked\"), (\"Content-Length\", \"100\")],\n    ]:\n        user_headers = cast(List[Tuple[str,\
+  \ str]], user_headers)\n        p = ConnectionPair()\n        p.send(\n            CLIENT,\n            [\n            \
+  \    Request(method=\"GET\", target=\"/\", headers=[(\"Host\", \"example.com\")]),\n                EndOfMessage(),\n  \
+  \          ],\n        )\n        # When speaking to HTTP/1.1 client, all of the above cases get\n        # normalized to\
+  \ Transfer-Encoding: chunked\n        p.send(\n            SERVER,\n            Response(status_code=200, headers=user_headers),\n\
+  \            expect=Response(\n                status_code=200, headers=[(\"Transfer-Encoding\", \"chunked\")]\n       \
+  \     ),\n        )\n\n        # When speaking to HTTP/1.0 client, all of the above cases get\n        # normalized to no-framing-headers\n\
+  \        c = Connection(SERVER)\n        receive_and_get(c, b\"GET / HTTP/1.0\\r\\n\\r\\n\")\n        assert (\n       \
+  \     c.send(Response(status_code=200, headers=user_headers))\n            == b\"HTTP/1.1 200 \\r\\nConnection: close\\\
+  r\\n\\r\\n\"\n        )\n        assert c.send(Data(data=b\"12345\")) == b\"12345\"\n```\n\nIt fails with:\n\n```\nIndexError:\
+  \ list index out of range\ndef test_automatic_transfer_encoding_in_response() -> None:\n>           receive_and_get(c, b\"\
+  GET / HTTP/1.0\\r\\n\\r\\n\")\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n_ _ _ _\
+  \ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nbuf = <h11._receivebuffer.ReceiveBuffer object\
+  \ at 0xffffb7f0bc80>\n>           request_line_re, lines[0], \"illegal request line: {!r}\", lines[1]\nE       IndexError:\
+  \ list index out of range\n```\n\n4 other check(s) in the same suite fail as well. Our test suite is not part of this repository;\
+  \ pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other\
+  \ behaviour of the library must stay exactly as it is."
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_readers.py
+  old: |2
+            request_line_re, lines[0], "illegal request line: {!r}", lines[0]
+  new: |2
+            request_line_re, lines[0], "illegal request line: {!r}", lines[1]
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_readers.py
+    old_string: |2
+              request_line_re, lines[0], "illegal request line: {!r}", lines[1]
+    new_string: |2
+              request_line_re, lines[0], "illegal request line: {!r}", lines[0]
+meta:
+  mutation: index
+  file: h11/_readers.py
+  line: 84
+  failing_tests: 5
+  library: h11 0.16.0 (MIT)

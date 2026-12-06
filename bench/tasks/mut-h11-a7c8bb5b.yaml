@@ -1,0 +1,99 @@
+id: mut-h11-a7c8bb5b
+category: repo-h11
+difficulty: hard
+prompt: |-
+  Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall it, or copy it from anywhere else). One of our internal checks started failing:
+
+  ```python
+  def test_100_continue() -> None:
+      def setup() -> ConnectionPair:
+          p = ConnectionPair()
+          p.send(
+              CLIENT,
+              Request(
+                  method="GET",
+                  target="/",
+                  headers=[
+                      ("Host", "example.com"),
+                      ("Content-Length", "100"),
+                      ("Expect", "100-continue"),
+                  ],
+              ),
+          )
+          for conn in p.conns:
+              assert conn.client_is_waiting_for_100_continue
+          assert not p.conn[CLIENT].they_are_waiting_for_100_continue
+          assert p.conn[SERVER].they_are_waiting_for_100_continue
+          return p
+
+      # Disabled by 100 Continue
+      p = setup()
+      p.send(SERVER, InformationalResponse(status_code=100, headers=[]))
+      for conn in p.conns:
+          assert not conn.client_is_waiting_for_100_continue
+          assert not conn.they_are_waiting_for_100_continue
+
+      # Disabled by a real response
+      p = setup()
+      p.send(
+          SERVER, Response(status_code=200, headers=[("Transfer-Encoding", "chunked")])
+      )
+      for conn in p.conns:
+          assert not conn.client_is_waiting_for_100_continue
+          assert not conn.they_are_waiting_for_100_continue
+
+      # Disabled by the client going ahead and sending stuff anyway
+      p = setup()
+      p.send(CLIENT, Data(data=b"12345"))
+      for conn in p.conns:
+          assert not conn.client_is_waiting_for_100_continue
+          assert not conn.they_are_waiting_for_100_continue
+  ```
+
+  It fails with:
+
+  ```
+  assert not True
+   +  where True = <h11._connection.Connection object at 0xffff81308e30>.client_is_waiting_for_100_continue
+  def test_100_continue() -> None:
+  >           assert not conn.client_is_waiting_for_100_continue
+  E           assert not True
+  E            +  where True = <h11._connection.Connection object at 0xffff81308e30>.client_is_waiting_for_100_continue
+  ```
+
+  Our test suite is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is.
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_connection.py
+  old: |2
+            if role is CLIENT and type(event) in (Data, EndOfMessage):
+  new: |2
+            if role is not CLIENT and type(event) in (Data, EndOfMessage):
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_connection.py
+    old_string: |2
+              if role is not CLIENT and type(event) in (Data, EndOfMessage):
+    new_string: |2
+              if role is CLIENT and type(event) in (Data, EndOfMessage):
+meta:
+  mutation: cmp:Is
+  file: h11/_connection.py
+  line: 315
+  failing_tests: 1
+  library: h11 0.16.0 (MIT)

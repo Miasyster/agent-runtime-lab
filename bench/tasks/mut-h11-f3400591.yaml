@@ -1,0 +1,97 @@
+id: mut-h11-f3400591
+category: repo-h11
+difficulty: hard
+prompt: |-
+  Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall it, or copy it from anywhere else). One of our internal checks started failing:
+
+  ```python
+  def test_chunk_boundaries() -> None:
+      conn = Connection(our_role=SERVER)
+
+      request = (
+          b"POST / HTTP/1.1\r\n"
+          b"Host: example.com\r\n"
+          b"Transfer-Encoding: chunked\r\n"
+          b"\r\n"
+      )
+      conn.receive_data(request)
+      assert conn.next_event() == Request(
+          method="POST",
+          target="/",
+          headers=[("Host", "example.com"), ("Transfer-Encoding", "chunked")],
+      )
+      assert conn.next_event() is NEED_DATA
+
+      conn.receive_data(b"5\r\nhello\r\n")
+      assert conn.next_event() == Data(data=b"hello", chunk_start=True, chunk_end=True)
+
+      conn.receive_data(b"5\r\nhel")
+      assert conn.next_event() == Data(data=b"hel", chunk_start=True, chunk_end=False)
+
+      conn.receive_data(b"l")
+      assert conn.next_event() == Data(data=b"l", chunk_start=False, chunk_end=False)
+
+      conn.receive_data(b"o\r\n")
+      assert conn.next_event() == Data(data=b"o", chunk_start=False, chunk_end=True)
+
+      conn.receive_data(b"5\r\nhello")
+      assert conn.next_event() == Data(data=b"hello", chunk_start=True, chunk_end=True)
+
+      conn.receive_data(b"\r\n")
+      assert conn.next_event() == NEED_DATA
+
+      conn.receive_data(b"0\r\n\r\n")
+      assert conn.next_event() == EndOfMessage()
+  ```
+
+  It fails with:
+
+  ```
+  assert NEED_DATA == EndOfMessage(headers=<Headers([])>)
+   +  where NEED_DATA = next_event()
+   +    where next_event = <h11._connection.Connection object at 0xffffadc1f650>.next_event
+   +  and   EndOfMessage(headers=<Headers([])>) = EndOfMessage()
+  def test_chunk_boundaries() -> None:
+  >       assert conn.next_event() == EndOfMessage()
+  E       assert NEED_DATA == EndOfMessage(headers=<Headers([])>)
+  E        +  where NEED_DATA = next_event()
+  E        +    where next_event = <h11._connection.Connection object at 0xffffadc1f650>.next_event
+  E        +  and   EndOfMessage(headers=<Headers([])>) = EndOfMessage()
+  ```
+
+  5 other check(s) in the same suite fail as well. Our test suite is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is.
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_readers.py
+  old: |2
+                if lines is None:
+  new: |2
+                if lines is not None:
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_readers.py
+    old_string: |2
+                  if lines is not None:
+    new_string: |2
+                  if lines is None:
+meta:
+  mutation: cmp:Is
+  file: h11/_readers.py
+  line: 159
+  failing_tests: 6
+  library: h11 0.16.0 (MIT)

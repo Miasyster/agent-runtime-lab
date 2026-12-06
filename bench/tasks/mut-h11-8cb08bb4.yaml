@@ -1,0 +1,69 @@
+id: mut-h11-8cb08bb4
+category: repo-h11
+difficulty: hard
+prompt: "Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall\
+  \ it, or copy it from anywhere else). One of our internal checks started failing:\n\n```python\ndef test_protocol_switch()\
+  \ -> None:\n    for req, deny, accept in [\n        (\n            Request(\n                method=\"CONNECT\",\n     \
+  \           target=\"example.com:443\",\n                headers=[(\"Host\", \"foo\"), (\"Content-Length\", \"1\")],\n \
+  \           ),\n            Response(status_code=404, headers=[(b\"transfer-encoding\", b\"chunked\")]),\n            Response(status_code=200,\
+  \ headers=[(b\"transfer-encoding\", b\"chunked\")]),\n        ),\n        (\n            Request(\n                method=\"\
+  GET\",\n                target=\"/\",\n                headers=[(\"Host\", \"foo\"), (\"Content-Length\", \"1\"), (\"Upgrade\"\
+  , \"a, b\")],\n            ),\n            Response(status_code=200, headers=[(b\"transfer-encoding\", b\"chunked\")]),\n\
+  \            InformationalResponse(status_code=101, headers=[(\"Upgrade\", \"a\")]),\n        ),\n        (\n          \
+  \  Request(\n                method=\"CONNECT\",\n                target=\"example.com:443\",\n                headers=[(\"\
+  Host\", \"foo\"), (\"Content-Length\", \"1\"), (\"Upgrade\", \"a, b\")],\n            ),\n            Response(status_code=404,\
+  \ headers=[(b\"transfer-encoding\", b\"chunked\")]),\n            # Accept CONNECT, not upgrade\n            Response(status_code=200,\
+  \ headers=[(b\"transfer-encoding\", b\"chunked\")]),\n        ),\n        (\n            Request(\n                method=\"\
+  CONNECT\",\n                target=\"example.com:443\",\n                headers=[(\"Host\", \"foo\"), (\"Content-Length\"\
+  , \"1\"), (\"Upgrade\", \"a, b\")],\n            ),\n            Response(status_code=404, headers=[(b\"transfer-encoding\"\
+  , b\"chunked\")]),\n            # Accept Upgrade, not CONNECT\n            InformationalResponse(status_code=101, headers=[(\"\
+  Upgrade\", \"b\")]),\n        ),\n    ]:\n\n        def setup() -> ConnectionPair:\n            p = ConnectionPair()\n \
+  \           p.send(CLIENT, req)\n            # No switch-related state change stuff yet; the client has to\n           \
+  \ # finish the request before that kicks in\n            for conn in p.conns:\n                assert conn.states[CLIENT]\
+  \ is SEND_BODY\n            p.send(CLIENT, [Data(data=b\"1\"), EndOfMessage()])\n            for conn in p.conns:\n    \
+  \            assert conn.states[CLIENT] is MIGHT_SWITCH_PROTOCOL\n            assert p.conn[SERVER].next_event() is PAUSED\n\
+  \            return p\n\n        # Test deny case\n        p = setup()\n        p.send(SERVER, deny)\n        for conn in\
+  \ p.conns:\n            assert conn.states == {CLIENT: DONE, SERVER: SEND_BODY}\n    ...  (truncated)\n```\n\nIt fails with:\n\
+  \n```\nh11._util.LocalProtocolError: can't handle event type Request when role=CLIENT and state=MIGHT_SWITCH_PROTOCOL\n\
+  def test_protocol_switch() -> None:\n>           p = setup()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\
+  \ _ _ _ _ _ _ _ _ _ _ _ \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nself = <h11._state.ConnectionState\
+  \ object at 0xffffb978ef00>, role = CLIENT\nevent_type = <class 'h11._events.Request'>\n>           raise LocalProtocolError(\n\
+  E           h11._util.LocalProtocolError: can't handle event type Request when role=CLIENT and state=MIGHT_SWITCH_PROTOCOL\n\
+  ```\n\n6 other check(s) in the same suite fail as well. Our test suite is not part of this repository; pytest is available\
+  \ if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the\
+  \ library must stay exactly as it is."
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_state.py
+  old: |2
+                    if self.states[CLIENT] is DONE:
+  new: |2
+                    if self.states[CLIENT] is not DONE:
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_state.py
+    old_string: |2
+                      if self.states[CLIENT] is not DONE:
+    new_string: |2
+                      if self.states[CLIENT] is DONE:
+meta:
+  mutation: cmp:Is
+  file: h11/_state.py
+  line: 335
+  failing_tests: 7
+  library: h11 0.16.0 (MIT)

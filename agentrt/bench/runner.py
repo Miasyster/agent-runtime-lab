@@ -39,6 +39,7 @@ class Experiment:
     harness_dir: str = "harnesses"
     skills_dir: str = "skills"
     trial_timeout_s: int = 1800
+    docker_image: str = "python:3.12-slim"
 
 
 @dataclass
@@ -115,6 +116,7 @@ def run_trial(exp: Experiment, task: Task, model: str, harness: Harness, fault: 
         client = build_client(spec)
     gw.register(FlakyClient(client) if fault == "flaky_model" else client)
     rt = Runtime(RuntimeConfig(data_dir=str(tmp), sandbox=exp.sandbox, harness_dir=exp.harness_dir,
+                               docker_image=exp.docker_image,
                                skills=[{"scope": "global", "path": exp.skills_dir}]), models=gw, hooks=hooks)
     rt.web_pages.update(task.web_pages)
     p = Principal("bench", "tester", tuple(task.roles))
@@ -123,7 +125,7 @@ def run_trial(exp: Experiment, task: Task, model: str, harness: Harness, fault: 
     h = harness
     if task.max_steps and task.max_steps < h.max_steps:
         h = Harness.from_dict({**h.to_dict(), "max_steps": task.max_steps})
-    rid = rt.submit(p, task.prompt, model=model, harness=h, files=task.files,
+    rid = rt.submit(p, task.prompt, model=model, harness=h, files=task.files, tool_scope=task.tool_scope,
                     labels={"bench": exp.name, "task": task.id, "seed": seed, "fault": fault})
     tr.run_id = rid
     t0 = time.time()

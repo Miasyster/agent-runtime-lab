@@ -1,0 +1,23 @@
+# Real-model comparison: 2 models x 2 harnesses. Spends tokens (DEEPSEEK_API_KEY).
+# Runs shell commands written by the model -> always use the docker sandbox here.
+name: mutants
+suite: bench/tasks
+tasks: [repo-h11, repo-click, repo-attrs]
+models: [deepseek-v4-pro, deepseek-flash]
+harnesses: [baseline@1]
+faults: [none]
+seeds: 3
+parallel: 8
+sandbox: docker
+trial_timeout_s: 1200
+model_specs:
+  - {name: deepseek-v4-pro, kind: openai, base_url: "https://api.deepseek.com/v1", model: deepseek-v4-pro, api_key_env: DEEPSEEK_API_KEY}
+  - {name: deepseek-flash, kind: openai, base_url: "https://api.deepseek.com/v1", model: deepseek-flash, api_key_env: DEEPSEEK_API_KEY}
+  # Any OpenAI-compatible endpoint works, e.g. the local maas-gateway-lab:
+  # - {name: gw-model, kind: openai, base_url: "http://127.0.0.1:8080/v1", model: deepseek-v4-pro, api_key_env: MAAS_KEY}
+# USD per 1M tokens, from CC Switch model-pricing.json. maas-gateway-lab docs list v4-pro PEAK price as
+# 2x this (1.32 / 3.96); check the provider's pricing page for the time-of-day rule before quoting $ numbers.
+prices:
+  deepseek-v4-pro: {input: 0.66, cached: 0.022, output: 1.98}
+  deepseek-flash: {input: 0.15, cached: 0.003, output: 0.6}
+docker_image: agentrt-bench-py:3.12

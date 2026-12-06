@@ -1,0 +1,86 @@
+id: mut-h11-416a7222
+category: repo-h11
+difficulty: hard
+prompt: |-
+  Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall it, or copy it from anywhere else). One of our internal checks started failing:
+
+  ```python
+  def test_has_100_continue() -> None:
+      assert has_expect_100_continue(
+          Request(
+              method="GET",
+              target="/",
+              headers=[("Host", "example.com"), ("Expect", "100-continue")],
+          )
+      )
+      assert not has_expect_100_continue(
+          Request(method="GET", target="/", headers=[("Host", "example.com")])
+      )
+      # Case insensitive
+      assert has_expect_100_continue(
+          Request(
+              method="GET",
+              target="/",
+              headers=[("Host", "example.com"), ("Expect", "100-Continue")],
+          )
+      )
+      # Doesn't work in HTTP/1.0
+      assert not has_expect_100_continue(
+          Request(
+              method="GET",
+              target="/",
+              headers=[("Host", "example.com"), ("Expect", "100-continue")],
+              http_version="1.0",
+          )
+      )
+  ```
+
+  It fails with:
+
+  ```
+  AssertionError: assert not True
+   +  where True = has_expect_100_continue(Request(method=b'GET', headers=<Headers([(b'host', b'example.com'), (b'expect', b'100-continue')])>, target=b'/', http_version=b'1.0'))
+   +    where Request(method=b'GET', headers=<Headers([(b'host', b'example.com'), (b'expect', b'100-continue')])>, target=b'/', http_version=b'1.0') = Request(method='GET', target='/', headers=[('Host', 'example.com'), ('Expect', '100-continue')], http_version='1.0')
+  def test_has_100_continue() -> None:
+  >       assert not has_expect_100_continue(
+  E       AssertionError: assert not True
+  E        +  where True = has_expect_100_continue(Request(method=b'GET', headers=<Headers([(b'host', b'example.com'), (b'expect', b'100-continue')])>, target=b'/', http_version=b'1.0'))
+  E        +    where Request(method=b'GET', headers=<Headers([(b'host', b'example.com'), (b'expect', b'100-continue')])>
+  ```
+
+  Our test suite is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is.
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_headers.py
+  old: |2
+            return False
+  new: |2
+            return True
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_headers.py
+    old_string: |2
+              return True
+    new_string: |2
+              return False
+meta:
+  mutation: return-bool
+  file: h11/_headers.py
+  line: 280
+  failing_tests: 1
+  library: h11 0.16.0 (MIT)

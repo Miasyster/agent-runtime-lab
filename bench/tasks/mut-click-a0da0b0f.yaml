@@ -1,0 +1,94 @@
+id: mut-click-a0da0b0f
+category: repo-click
+difficulty: hard
+prompt: |-
+  Bug report against the vendored `click` package in this repository (fix the library in place; do not replace it, reinstall it, or copy it from anywhere else). One of our internal checks started failing:
+
+  ```python
+  @pytest.mark.parametrize(
+      ("type", "value", "expect"),
+      [
+          (click.IntRange(0, 5), "3", 3),
+          (click.IntRange(5), "5", 5),
+          (click.IntRange(5), "100", 100),
+          (click.IntRange(max=5), "5", 5),
+          (click.IntRange(max=5), "-100", -100),
+          (click.IntRange(0, clamp=True), "-1", 0),
+          (click.IntRange(max=5, clamp=True), "6", 5),
+          (click.IntRange(0, min_open=True, clamp=True), "0", 1),
+          (click.IntRange(max=5, max_open=True, clamp=True), "5", 4),
+      ],
+  )
+  def test_range(type, value, expect):
+      assert type.convert(value, None, None) == expect
+  ```
+
+  It fails with:
+
+  ```
+  AssertionError: assert 1 == 0
+   +  where 1 = convert('-1', None, None)
+   +    where convert = <IntRange x>=0 clamped>.convert
+  type = <IntRange x>=0 clamped>, value = '-1', expect = 0
+  >       assert type.convert(value, None, None) == expect
+  E       AssertionError: assert 1 == 0
+  E        +  where 1 = convert('-1', None, None)
+  E        +    where convert = <IntRange x>=0 clamped>.convert
+  ```
+
+  3 other check(s) in the same suite fail as well. Our test suite is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly as it is.
+base: ../vendor/click-8.5.1
+patch:
+- path: click/types.py
+  old: |2
+        def _clamp(self, bound: int, dir: t.Literal[1, -1], open: bool) -> int:
+            if not open:
+                return bound
+  new: |2
+        def _clamp(self, bound: int, dir: t.Literal[1, -1], open: bool) -> int:
+            if open:
+                return bound
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprecations.py -k 'not test_stress_' --deselect=tests/test_utils/test__expand_args.py::test_expand_args
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]'
+    '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-
+    less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-
+    less ]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]' '--deselect=tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]'
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/click-8.5.1-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: click/types.py
+    old_string: |2
+          def _clamp(self, bound: int, dir: t.Literal[1, -1], open: bool) -> int:
+              if open:
+                  return bound
+    new_string: |2
+          def _clamp(self, bound: int, dir: t.Literal[1, -1], open: bool) -> int:
+              if not open:
+                  return bound
+meta:
+  mutation: not
+  file: click/types.py
+  line: 762
+  failing_tests: 4
+  library: click 8.5.1 (BSD-3-Clause)

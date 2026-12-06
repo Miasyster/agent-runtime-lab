@@ -1,0 +1,65 @@
+id: mut-h11-a1f109e1
+category: repo-h11
+difficulty: hard
+prompt: "Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall\
+  \ it, or copy it from anywhere else). One of our internal checks started failing:\n\n```python\ndef test_ChunkedReader()\
+  \ -> None:\n    t_body_reader(ChunkedReader, b\"0\\r\\n\\r\\n\", [EndOfMessage()])\n\n    t_body_reader(\n        ChunkedReader,\n\
+  \        b\"0\\r\\nSome: header\\r\\n\\r\\n\",\n        [EndOfMessage(headers=[(\"Some\", \"header\")])],\n    )\n\n   \
+  \ t_body_reader(\n        ChunkedReader,\n        b\"5\\r\\n01234\\r\\n\"\n        + b\"10\\r\\n0123456789abcdef\\r\\n\"\
+  \n        + b\"0\\r\\n\"\n        + b\"Some: header\\r\\n\\r\\n\",\n        [\n            Data(data=b\"012340123456789abcdef\"\
+  ),\n            EndOfMessage(headers=[(\"Some\", \"header\")]),\n        ],\n    )\n\n    t_body_reader(\n        ChunkedReader,\n\
+  \        b\"5\\r\\n01234\\r\\n\" + b\"10\\r\\n0123456789abcdef\\r\\n\" + b\"0\\r\\n\\r\\n\",\n        [Data(data=b\"012340123456789abcdef\"\
+  ), EndOfMessage()],\n    )\n\n    # handles upper and lowercase hex\n    t_body_reader(\n        ChunkedReader,\n      \
+  \  b\"aA\\r\\n\" + b\"x\" * 0xAA + b\"\\r\\n\" + b\"0\\r\\n\\r\\n\",\n        [Data(data=b\"x\" * 0xAA), EndOfMessage()],\n\
+  \    )\n\n    # refuses arbitrarily long chunk integers\n    # Technically this is legal HTTP/1.1, but we refuse to process\
+  \ chunk\n    # sizes that don't fit into 20 characters of hex\n    t_body_reader(ChunkedReader, b\"9\" * 100 + b\"\\r\\\
+  nxxx\", [LocalProtocolError])\n\n    # refuses garbage in the chunk count\n    t_body_reader(ChunkedReader, b\"10\\x00\\\
+  r\\nxxx\", [LocalProtocolError])\n\n    # handles (and discards) \"chunk extensions\" omg wtf\n    t_body_reader(\n    \
+  \    ChunkedReader,\n        b\"5; hello=there\\r\\n\"\n        + b\"xxxxx\"\n        + b\"\\r\\n\"\n        + b'0; random=\"\
+  junk\"; some=more; canbe=lonnnnngg\\r\\n\\r\\n',\n        [Data(data=b\"xxxxx\"), EndOfMessage()],\n    )\n\n    t_body_reader(\n\
+  \        ChunkedReader,\n        b\"5   \\t \\r\\n01234\\r\\n\" + b\"0\\r\\n\\r\\n\",\n        [Data(data=b\"01234\"), EndOfMessage()],\n\
+  \    )\n\n    # Chunked encoding with bad chunk termination characters are refused. Originally we\n    # simply dropped\
+  \ the 2 bytes after a chunk, instead of validating that the bytes\n    ...  (truncated)\n```\n\nIt fails with:\n\n```\n\
+  assert [] == [EndOfMessage...Headers([])>)]\n  Right contains one more item: EndOfMessage(headers=<Headers([])>)\n  Use\
+  \ -v to get more diff\ndef test_ChunkedReader() -> None:\n>       t_body_reader(ChunkedReader, b\"0\\r\\n\\r\\n\", [EndOfMessage()])\n\
+  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nthunk = <class 'h11._readers.ChunkedReader'>,\
+  \ data = b'0\\r\\n\\r\\n'\nexpected = [EndOfMessage(headers=<Headers([])>)], do_eof = False\n>           assert normalize_data_events(events)\
+  \ == expected\nE           assert [] == [EndOfMessage...Headers([])>)]\nE             \nE             Right contains one\
+  \ more item: EndOfMessage(headers=<Headers([])>)\n```\n\n1 other check(s) in the same suite fail as well. Our test suite\
+  \ is not part of this repository; pytest is available if you want to write your own tests. Find the root cause and fix it\
+  \ with a minimal change; all other behaviour of the library must stay exactly as it is."
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_receivebuffer.py
+  old: |2
+            search_start_index = max(0, self._next_line_search - 1)
+  new: |2
+            search_start_index = max(0, self._next_line_search + 1)
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_receivebuffer.py
+    old_string: |2
+              search_start_index = max(0, self._next_line_search + 1)
+    new_string: |2
+              search_start_index = max(0, self._next_line_search - 1)
+meta:
+  mutation: arith
+  file: h11/_receivebuffer.py
+  line: 92
+  failing_tests: 2
+  library: h11 0.16.0 (MIT)

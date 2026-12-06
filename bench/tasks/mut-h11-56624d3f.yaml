@@ -1,0 +1,66 @@
+id: mut-h11-56624d3f
+category: repo-h11
+difficulty: hard
+prompt: "Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall\
+  \ it, or copy it from anywhere else). One of our internal checks started failing:\n\n```python\ndef test_chunk_boundaries()\
+  \ -> None:\n    conn = Connection(our_role=SERVER)\n\n    request = (\n        b\"POST / HTTP/1.1\\r\\n\"\n        b\"Host:\
+  \ example.com\\r\\n\"\n        b\"Transfer-Encoding: chunked\\r\\n\"\n        b\"\\r\\n\"\n    )\n    conn.receive_data(request)\n\
+  \    assert conn.next_event() == Request(\n        method=\"POST\",\n        target=\"/\",\n        headers=[(\"Host\",\
+  \ \"example.com\"), (\"Transfer-Encoding\", \"chunked\")],\n    )\n    assert conn.next_event() is NEED_DATA\n\n    conn.receive_data(b\"\
+  5\\r\\nhello\\r\\n\")\n    assert conn.next_event() == Data(data=b\"hello\", chunk_start=True, chunk_end=True)\n\n    conn.receive_data(b\"\
+  5\\r\\nhel\")\n    assert conn.next_event() == Data(data=b\"hel\", chunk_start=True, chunk_end=False)\n\n    conn.receive_data(b\"\
+  l\")\n    assert conn.next_event() == Data(data=b\"l\", chunk_start=False, chunk_end=False)\n\n    conn.receive_data(b\"\
+  o\\r\\n\")\n    assert conn.next_event() == Data(data=b\"o\", chunk_start=False, chunk_end=True)\n\n    conn.receive_data(b\"\
+  5\\r\\nhello\")\n    assert conn.next_event() == Data(data=b\"hello\", chunk_start=True, chunk_end=True)\n\n    conn.receive_data(b\"\
+  \\r\\n\")\n    assert conn.next_event() == NEED_DATA\n\n    conn.receive_data(b\"0\\r\\n\\r\\n\")\n    assert conn.next_event()\
+  \ == EndOfMessage()\n```\n\nIt fails with:\n\n```\nAssertionError: assert Data(data=byt...unk_end=False) == Data(data=b'h...hunk_end=True)\n\
+  \  Omitting 2 identical items, use -vv to show\n  Differing attributes:\n  ['chunk_end']\n  Drill down into differing attribute\
+  \ chunk_end:\ndef test_chunk_boundaries() -> None:\n>       assert conn.next_event() == Data(data=b\"hello\", chunk_start=True,\
+  \ chunk_end=True)\nE       AssertionError: assert Data(data=byt...unk_end=False) == Data(data=b'h...hunk_end=True)\nE  \
+  \       \nE         Omitting 2 identical items, use -vv to show\nE         Differing attributes:\nE         ['chunk_end']\n\
+  ```\n\n2 other check(s) in the same suite fail as well. Our test suite is not part of this repository; pytest is available\
+  \ if you want to write your own tests. Find the root cause and fix it with a minimal change; all other behaviour of the\
+  \ library must stay exactly as it is."
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_readers.py
+  old: |2
+            self._bytes_in_chunk -= len(data)
+            if self._bytes_in_chunk == 0:
+                self._bytes_to_discard = b"\r\n"
+  new: |2
+            self._bytes_in_chunk -= len(data)
+            if self._bytes_in_chunk != 0:
+                self._bytes_to_discard = b"\r\n"
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_readers.py
+    old_string: |2
+              self._bytes_in_chunk -= len(data)
+              if self._bytes_in_chunk != 0:
+                  self._bytes_to_discard = b"\r\n"
+    new_string: |2
+              self._bytes_in_chunk -= len(data)
+              if self._bytes_in_chunk == 0:
+                  self._bytes_to_discard = b"\r\n"
+meta:
+  mutation: cmp:Eq
+  file: h11/_readers.py
+  line: 199
+  failing_tests: 3
+  library: h11 0.16.0 (MIT)

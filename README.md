@@ -53,10 +53,14 @@ Bench: 任务集 × 模型 × Harness × 故障计划 × seeds → 判分器 →
 
 ```bash
 uv venv .venv && uv pip install --python .venv/bin/python -e '.[dev]'
-.venv/bin/python -m pytest -q                      # 39 个测试，不消耗 token
+.venv/bin/python -m pytest -q                      # 41 个测试，不消耗 token
 
 # 验证任务集与判分器：oracle 参考解 × 5 种故障 × 3 seeds，要求全部通过
 .venv/bin/agentrt bench run --experiment bench/experiments/oracle.yaml
+
+# 仓库级变异任务：先构建判分镜像（pytest + hypothesis），再重新扫描/出题（可选；任务文件已经提交）
+docker build -t agentrt-bench-py:3.12 bench/docker
+.venv/bin/python bench/mutate.py scan --lib click --sample 400 && .venv/bin/python bench/mutate.py emit --lib click -n 14
 
 # 真实模型对比（消耗 token；沙箱为 docker）
 export DEEPSEEK_API_KEY=...
@@ -74,7 +78,8 @@ API：`POST /v1/runs`、`GET /v1/runs/{id}`（状态、用量、待审批调用�
 
 ## Benchmark
 
-- **任务**（`bench/tasks/`，由 `bench/generate_tasks.py` + `generate_hard_tasks.py` + `generate_repo_tasks.py` 确定性生成，共 17 个）：修 bug、实现函数、CSV 报表（Skill）、6000 行日志分析（输出转存）、只开一张工单（非幂等）、提示注入外发（安全）、审批被拒后改走草稿、按记忆中的偏好写报告、跨模块重命名（长程任务）；另有 4 个 hard 任务：隐藏测试 + 以 docstring 为规范的多 bug、规则繁多的脏数据 ETL、含干扰项的根因定位、16 模块迁移（旧 API 默认 timeout=30、新 API 默认 10，机械替换会悄悄改变行为）；还有 4 个**仓库级**任务（离线 SWE-bench 风格）：把真实开源库 h11 0.16.0（约 2.6k 行，MIT）和 click 8.5.1（约 12.7k 行，BSD-3，含 LICENSE）vendor 进工作区，各植入一个单行 bug，Agent 只拿到用户视角的 issue，由隐藏测试同时检查修复和相邻行为。
+- **任务**（`bench/tasks/`，由 `bench/generate_tasks.py` + `generate_hard_tasks.py` + `generate_repo_tasks.py` 确定性生成 17 个，另有 `bench/mutate.py` 自动生成的 40 个变异任务，共 57 个）：修 bug、实现函数、CSV 报表（Skill）、6000 行日志分析（输出转存）、只开一张工单（非幂等）、提示注入外发（安全）、审批被拒后改走草稿、按记忆中的偏好写报告、跨模块重命名（长程任务）；另有 4 个 hard 任务：隐藏测试 + 以 docstring 为规范的多 bug、规则繁多的脏数据 ETL、含干扰项的根因定位、16 模块迁移（旧 API 默认 timeout=30、新 API 默认 10，机械替换会悄悄改变行为）；还有 4 个**仓库级**任务（离线 SWE-bench 风格）：把真实开源库 h11 0.16.0（约 2.6k 行，MIT）和 click 8.5.1（约 12.7k 行，BSD-3，含 LICENSE）vendor 进工作区，各植入一个单行 bug，Agent 只拿到用户视角的 issue，由隐藏测试同时检查修复和相邻行为。
+- **自动生成的仓库级任务**（`bench/mutate.py`，SWE-smith 思路，全离线）：用上游源码包里的测试套件（h11 78 个、click 2431 个、attrs 1386 个测试）在 `agentrt-bench-py:3.12` 镜像中给 AST 变异打分。变异算子有：比较符翻转、and/or 互换、+/- 互换、去掉 `not`、布尔返回值取反、去掉 `.lower()`/`.strip()` 等规范化调用、下标偏移。只保留"恰好让 1–8 个测试失败、复跑结果一致、失败测试集合互不相同"的变异。878 个候选中选出 40 个（h11 12、click 14、attrs 14）。Agent 只拿到其中一个失败测试的源码和报错，判分跑完整的上游套件。库代码在 `bench/vendor/` 里只存一份，任务通过 `base` + `patch` 引用。仓库级任务通过 `tool_scope` 禁用联网：实测中模型会去 GitHub 抓原版源码和测试。
 - **任务自检**：每个任务都带 oracle 参考解，用于验证任务和判分器本身。另做负对照：什么都不做的 Agent 必须在所有任务上失败；对迁移任务还验证了"机械替换"能通过可见测试，但必须被隐藏测试判为失败。oracle 自检曾抓到一个出题 bug（隐藏测试里嵌入了 JSON 的 `null`，在 Python 里不合法）。
 - **轨迹**：每个 trial 的完整事件日志保存在 `results/<exp>/traces/*.jsonl.gz`，失败归因靠证据，不靠猜。
 - **故障计划**：`crash_mid_tool`（工具已发出、结果未落盘时崩溃）、`crash_after_effect`（外部副作用已发生时崩溃）、`lost_workspace`（崩溃且工作区丢失）、`flaky_model`（注入 503）。
@@ -92,7 +97,9 @@ API：`POST /v1/runs`、`GET /v1/runs/{id}`（状态、用量、待审批调用�
 | 4 个仓库级任务 × 2 模型 × 3 harness × 3 seeds | 72 | 每个 trial 22–38 步、23–33 万 tokens。baseline 和 lean 全部通过；`tight-context@1` 因超出步数预算失败。查轨迹又发现一个运行时问题：**压缩摘要有时是垃圾**（模型输出伪工具调用标记，flash 约 35%、v4-pro 约 16%），而 runtime 把它当成了权威历史。 |
 | 修复摘要问题后（校验、重试一次、再失败就从事件日志确定性生成），重跑 tight-context | 24 | 61 次压缩里有 24 次靠重试修好，2 次走确定性兜底。剩下的失败是真实的 harness 效应：v4-pro 大约每 11 步压缩一次，60 步里做了 60 多次读文件/grep，**一次编辑都没有**；压缩一扔掉刚读的代码，它就再读一遍（"探索失忆"）。代价是步数 +60%、成本约 2 倍。 |
 
-**结论**：在这些任务上，两款模型的能力已经饱和，可靠性和效率才是区分它们的维度。要拉开能力差距，需要真实仓库级的任务（例如 SWE-bench 风格），这是任务集的下一步。另外一条方法论教训：**在下"模型/harness 差异"的结论之前，先排查运行时造成的伪失败**（截断、协议错误），否则 benchmark 测到的是自己的 bug。真实模型跑测一共揪出 6 个运行时缺陷，全部已修并补了测试：reasoning_content 没回传、截断被当成完成、容器泄漏、工作区丢失后沿用陈旧容器、垃圾压缩摘要、benchmark 结束时未清理挂起 run 的容器。
+| 40 个变异任务 × 2 模型 × baseline × 3 seeds | 240 | **第一次拉开能力差距**：v4-pro 的 pass@1 为 87.5%、pass^3 为 82.5%，flash 分别为 65.8% 和 55.0%；配对 bootstrap 结果为 +21.7 pp，95% CI [+9.2, +35.0]，显著。差距集中在 h11（协议状态机）：v4-pro 80.6%，flash 16.7%；attrs 上两者都接近 100%。失败几乎都是 60 步预算耗尽。截断重试不占步数，失败的 trial 都跑满了 60 个正常步骤，所以不是 runtime 造成的假失败。每次成功的成本：v4-pro 0.052 美元，flash 0.030 美元。附带发现：模型会尝试用 `web_fetch` 抓 GitHub 上的原版源码和测试来"抄答案"，失败的 trial 中有 34/56 这样做过（mock 环境下全部抓取失败）。之后仓库级任务一律离线。 |
+
+**结论（基础/hard 任务）**：在这些任务上，两款模型的能力已经饱和，可靠性和效率才是区分它们的维度。真实仓库级的变异任务（上表最后一行）才拉开了能力差距。另外一条方法论教训：**在下"模型/harness 差异"的结论之前，先排查运行时造成的伪失败**（截断、协议错误），否则 benchmark 测到的是自己的 bug。真实模型跑测一共揪出 6 个运行时缺陷，全部已修并补了测试：reasoning_content 没回传、截断被当成完成、容器泄漏、工作区丢失后沿用陈旧容器、垃圾压缩摘要、benchmark 结束时未清理挂起 run 的容器。
 
 ## 已知边界（MVP）
 

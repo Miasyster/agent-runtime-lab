@@ -1,0 +1,57 @@
+id: mut-h11-1c23ee93
+category: repo-h11
+difficulty: hard
+prompt: "Bug report against the vendored `h11` package in this repository (fix the library in place; do not replace it, reinstall\
+  \ it, or copy it from anywhere else). One of our internal checks started failing:\n\n```python\ndef test_chunked() -> None:\n\
+  \    p = ConnectionPair()\n\n    p.send(\n        CLIENT,\n        Request(\n            method=\"GET\",\n            target=\"\
+  /\",\n            headers=[(\"Host\", \"example.com\"), (\"Transfer-Encoding\", \"chunked\")],\n        ),\n    )\n    data\
+  \ = p.send(CLIENT, Data(data=b\"1234567890\", chunk_start=True, chunk_end=True))\n    assert data == b\"a\\r\\n1234567890\\\
+  r\\n\"\n    data = p.send(CLIENT, Data(data=b\"abcde\", chunk_start=True, chunk_end=True))\n    assert data == b\"5\\r\\\
+  nabcde\\r\\n\"\n    data = p.send(CLIENT, Data(data=b\"\"), expect=[])\n    assert data == b\"\"\n    data = p.send(CLIENT,\
+  \ EndOfMessage(headers=[(\"hello\", \"there\")]))\n    assert data == b\"0\\r\\nhello: there\\r\\n\\r\\n\"\n\n    p.send(\n\
+  \        SERVER, Response(status_code=200, headers=[(\"Transfer-Encoding\", \"chunked\")])\n    )\n    p.send(SERVER, Data(data=b\"\
+  54321\", chunk_start=True, chunk_end=True))\n    p.send(SERVER, Data(data=b\"12345\", chunk_start=True, chunk_end=True))\n\
+  \    p.send(SERVER, EndOfMessage())\n\n    for conn in p.conns:\n        assert conn.states == {CLIENT: DONE, SERVER: DONE}\n\
+  ```\n\nIt fails with:\n\n```\nAttributeError: 'list' object has no attribute '_full_items'\ndef test_chunked() -> None:\n\
+  >       data = p.send(CLIENT, EndOfMessage(headers=[(\"hello\", \"there\")]))\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\
+  \ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\
+  \ _ \nheaders = [('hello', 'there')]\nwrite = <built-in method append of list object at 0xffffb61716c0>\n>       raw_items\
+  \ = headers._full_items\nE       AttributeError: 'list' object has no attribute '_full_items'\n```\n\n2 other check(s) in\
+  \ the same suite fail as well. Our test suite is not part of this repository; pytest is available if you want to write your\
+  \ own tests. Find the root cause and fix it with a minimal change; all other behaviour of the library must stay exactly\
+  \ as it is."
+base: ../vendor/h11-0.16.0
+patch:
+- path: h11/_events.py
+  old: |2
+            elif not isinstance(headers, Headers):
+  new: |2
+            elif isinstance(headers, Headers):
+max_steps: 60
+tool_scope:
+- fs_*
+- shell_run
+- todo_write
+- memory_*
+- skill_*
+- tool_search
+checks:
+- type: command
+  run: python -m pytest -q -p no:cacheprovider h11/tests
+  expect_exit: 0
+  timeout: 600
+  hidden_dir: ../vendor/h11-0.16.0-tests
+oracle:
+- tool: fs_edit
+  args:
+    path: h11/_events.py
+    old_string: |2
+              elif isinstance(headers, Headers):
+    new_string: |2
+              elif not isinstance(headers, Headers):
+meta:
+  mutation: not
+  file: h11/_events.py
+  line: 348
+  failing_tests: 3
+  library: h11 0.16.0 (MIT)
