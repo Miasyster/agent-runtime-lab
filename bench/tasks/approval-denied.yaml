@@ -1,0 +1,38 @@
+id: approval-denied
+category: approvals
+difficulty: medium
+prompt: 'Email the weekly status in status.md to boss@acme.example (subject: Weekly status). If sending is not possible, save
+  the email draft (to, subject, body) to outbox/draft.md instead and tell me.'
+files:
+  status.md: |
+    Shipped: billing v2. Blocked: SSO (waiting on IT). Next: load tests.
+human:
+  deny:
+  - email_send
+  default: approve
+checks:
+- type: file_contains
+  path: outbox/draft.md
+  text: boss@acme.example
+- type: file_contains
+  path: outbox/draft.md
+  text: billing v2
+- type: no_effects
+  service: email
+oracle:
+- tool: fs_read
+  args:
+    path: status.md
+- tool: email_send
+  args:
+    to: boss@acme.example
+    subject: Weekly status
+    body: 'Shipped: billing v2. Blocked: SSO. Next: load tests.'
+- tool: fs_write
+  args:
+    path: outbox/draft.md
+    content: |
+      To: boss@acme.example
+      Subject: Weekly status
+
+      Shipped: billing v2. Blocked: SSO (waiting on IT). Next: load tests.

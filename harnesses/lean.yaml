@@ -1,0 +1,5 @@
+# Ablation: minimal prompt, no skills catalogue, no memory index. Same tools and budgets as baseline.
+version: lean@1
+system_prompt: "You are a helpful agent with tools. Complete the user's task, then reply with a short final answer."
+skills: false
+inject_memory_index: false

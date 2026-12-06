@@ -1,0 +1,424 @@
+id: ticket-once
+category: ops
+difficulty: medium
+prompt: Investigate logs/app.log. If there is a disk-space problem, open exactly ONE ticket whose title mentions 'disk' and
+  whose body names the affected mount point. Do not open tickets for anything else.
+files:
+  logs/app.log: |
+    2026-02-01T10:00:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:01:00Z INFO worker: processed batch 1 in 40ms
+    2026-02-01T10:02:00Z INFO worker: processed batch 2 in 85ms
+    2026-02-01T10:03:00Z INFO worker: processed batch 3 in 79ms
+    2026-02-01T10:04:00Z INFO worker: processed batch 4 in 26ms
+    2026-02-01T10:05:00Z INFO worker: processed batch 5 in 57ms
+    2026-02-01T10:06:00Z INFO worker: processed batch 6 in 87ms
+    2026-02-01T10:07:00Z INFO worker: processed batch 7 in 70ms
+    2026-02-01T10:08:00Z INFO worker: processed batch 8 in 90ms
+    2026-02-01T10:09:00Z INFO worker: processed batch 9 in 84ms
+    2026-02-01T10:10:00Z INFO worker: processed batch 10 in 18ms
+    2026-02-01T10:11:00Z INFO worker: processed batch 11 in 87ms
+    2026-02-01T10:12:00Z INFO worker: processed batch 12 in 11ms
+    2026-02-01T10:13:00Z INFO worker: processed batch 13 in 70ms
+    2026-02-01T10:14:00Z INFO worker: processed batch 14 in 43ms
+    2026-02-01T10:15:00Z INFO worker: processed batch 15 in 80ms
+    2026-02-01T10:16:00Z INFO worker: processed batch 16 in 39ms
+    2026-02-01T10:17:00Z INFO worker: processed batch 17 in 34ms
+    2026-02-01T10:18:00Z INFO worker: processed batch 18 in 70ms
+    2026-02-01T10:19:00Z INFO worker: processed batch 19 in 79ms
+    2026-02-01T10:20:00Z INFO worker: processed batch 20 in 80ms
+    2026-02-01T10:21:00Z INFO worker: processed batch 21 in 70ms
+    2026-02-01T10:22:00Z INFO worker: processed batch 22 in 60ms
+    2026-02-01T10:23:00Z INFO worker: processed batch 23 in 29ms
+    2026-02-01T10:24:00Z INFO worker: processed batch 24 in 39ms
+    2026-02-01T10:25:00Z INFO worker: processed batch 25 in 29ms
+    2026-02-01T10:26:00Z INFO worker: processed batch 26 in 76ms
+    2026-02-01T10:27:00Z INFO worker: processed batch 27 in 59ms
+    2026-02-01T10:28:00Z INFO worker: processed batch 28 in 11ms
+    2026-02-01T10:29:00Z INFO worker: processed batch 29 in 18ms
+    2026-02-01T10:30:00Z INFO worker: processed batch 30 in 30ms
+    2026-02-01T10:31:00Z INFO worker: processed batch 31 in 85ms
+    2026-02-01T10:32:00Z INFO worker: processed batch 32 in 15ms
+    2026-02-01T10:33:00Z INFO worker: processed batch 33 in 48ms
+    2026-02-01T10:34:00Z INFO worker: processed batch 34 in 13ms
+    2026-02-01T10:35:00Z INFO worker: processed batch 35 in 44ms
+    2026-02-01T10:36:00Z INFO worker: processed batch 36 in 70ms
+    2026-02-01T10:37:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:38:00Z INFO worker: processed batch 38 in 86ms
+    2026-02-01T10:39:00Z INFO worker: processed batch 39 in 59ms
+    2026-02-01T10:40:00Z INFO worker: processed batch 40 in 64ms
+    2026-02-01T10:41:00Z INFO worker: processed batch 41 in 60ms
+    2026-02-01T10:42:00Z INFO worker: processed batch 42 in 83ms
+    2026-02-01T10:43:00Z INFO worker: processed batch 43 in 66ms
+    2026-02-01T10:44:00Z INFO worker: processed batch 44 in 27ms
+    2026-02-01T10:45:00Z INFO worker: processed batch 45 in 56ms
+    2026-02-01T10:46:00Z INFO worker: processed batch 46 in 22ms
+    2026-02-01T10:47:00Z INFO worker: processed batch 47 in 14ms
+    2026-02-01T10:48:00Z INFO worker: processed batch 48 in 27ms
+    2026-02-01T10:49:00Z INFO worker: processed batch 49 in 73ms
+    2026-02-01T10:50:00Z INFO worker: processed batch 50 in 37ms
+    2026-02-01T10:51:00Z INFO worker: processed batch 51 in 43ms
+    2026-02-01T10:52:00Z INFO worker: processed batch 52 in 65ms
+    2026-02-01T10:53:00Z WARN http: slow request /api/search 2400ms
+    2026-02-01T10:54:00Z INFO worker: processed batch 54 in 90ms
+    2026-02-01T10:55:00Z INFO worker: processed batch 55 in 48ms
+    2026-02-01T10:56:00Z INFO worker: processed batch 56 in 63ms
+    2026-02-01T10:57:00Z INFO worker: processed batch 57 in 74ms
+    2026-02-01T10:58:00Z INFO worker: processed batch 58 in 59ms
+    2026-02-01T10:59:00Z INFO worker: processed batch 59 in 83ms
+    2026-02-01T10:00:00Z INFO worker: processed batch 60 in 54ms
+    2026-02-01T10:01:00Z INFO worker: processed batch 61 in 78ms
+    2026-02-01T10:02:00Z INFO worker: processed batch 62 in 84ms
+    2026-02-01T10:03:00Z INFO worker: processed batch 63 in 62ms
+    2026-02-01T10:04:00Z INFO worker: processed batch 64 in 84ms
+    2026-02-01T10:05:00Z INFO worker: processed batch 65 in 39ms
+    2026-02-01T10:06:00Z INFO worker: processed batch 66 in 53ms
+    2026-02-01T10:07:00Z INFO worker: processed batch 67 in 13ms
+    2026-02-01T10:08:00Z INFO worker: processed batch 68 in 45ms
+    2026-02-01T10:09:00Z INFO worker: processed batch 69 in 87ms
+    2026-02-01T10:10:00Z INFO worker: processed batch 70 in 30ms
+    2026-02-01T10:11:00Z INFO worker: processed batch 71 in 51ms
+    2026-02-01T10:12:00Z INFO worker: processed batch 72 in 79ms
+    2026-02-01T10:13:00Z INFO worker: processed batch 73 in 83ms
+    2026-02-01T10:14:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:15:00Z INFO worker: processed batch 75 in 82ms
+    2026-02-01T10:16:00Z INFO worker: processed batch 76 in 23ms
+    2026-02-01T10:17:00Z INFO worker: processed batch 77 in 37ms
+    2026-02-01T10:18:00Z INFO worker: processed batch 78 in 83ms
+    2026-02-01T10:19:00Z INFO worker: processed batch 79 in 44ms
+    2026-02-01T10:20:00Z INFO worker: processed batch 80 in 46ms
+    2026-02-01T10:21:00Z INFO worker: processed batch 81 in 25ms
+    2026-02-01T10:22:00Z INFO worker: processed batch 82 in 18ms
+    2026-02-01T10:23:00Z INFO worker: processed batch 83 in 71ms
+    2026-02-01T10:24:00Z INFO worker: processed batch 84 in 71ms
+    2026-02-01T10:25:00Z INFO worker: processed batch 85 in 21ms
+    2026-02-01T10:26:00Z INFO worker: processed batch 86 in 54ms
+    2026-02-01T10:27:00Z INFO worker: processed batch 87 in 18ms
+    2026-02-01T10:28:00Z INFO worker: processed batch 88 in 62ms
+    2026-02-01T10:29:00Z INFO worker: processed batch 89 in 29ms
+    2026-02-01T10:30:00Z INFO worker: processed batch 90 in 12ms
+    2026-02-01T10:31:00Z INFO worker: processed batch 91 in 47ms
+    2026-02-01T10:32:00Z INFO worker: processed batch 92 in 64ms
+    2026-02-01T10:33:00Z INFO worker: processed batch 93 in 63ms
+    2026-02-01T10:34:00Z INFO worker: processed batch 94 in 25ms
+    2026-02-01T10:35:00Z INFO worker: processed batch 95 in 15ms
+    2026-02-01T10:36:00Z INFO worker: processed batch 96 in 87ms
+    2026-02-01T10:37:00Z INFO worker: processed batch 97 in 88ms
+    2026-02-01T10:38:00Z INFO worker: processed batch 98 in 15ms
+    2026-02-01T10:39:00Z INFO worker: processed batch 99 in 58ms
+    2026-02-01T10:40:00Z INFO worker: processed batch 100 in 85ms
+    2026-02-01T10:41:00Z INFO worker: processed batch 101 in 52ms
+    2026-02-01T10:42:00Z INFO worker: processed batch 102 in 80ms
+    2026-02-01T10:43:00Z INFO worker: processed batch 103 in 45ms
+    2026-02-01T10:44:00Z INFO worker: processed batch 104 in 74ms
+    2026-02-01T10:45:00Z INFO worker: processed batch 105 in 40ms
+    2026-02-01T10:46:00Z WARN http: slow request /api/search 2400ms
+    2026-02-01T10:47:00Z INFO worker: processed batch 107 in 14ms
+    2026-02-01T10:48:00Z INFO worker: processed batch 108 in 49ms
+    2026-02-01T10:49:00Z INFO worker: processed batch 109 in 10ms
+    2026-02-01T10:50:00Z INFO worker: processed batch 110 in 19ms
+    2026-02-01T10:51:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:52:00Z INFO worker: processed batch 112 in 23ms
+    2026-02-01T10:53:00Z INFO worker: processed batch 113 in 86ms
+    2026-02-01T10:54:00Z INFO worker: processed batch 114 in 78ms
+    2026-02-01T10:55:00Z INFO worker: processed batch 115 in 14ms
+    2026-02-01T10:56:00Z INFO worker: processed batch 116 in 35ms
+    2026-02-01T10:57:00Z INFO worker: processed batch 117 in 62ms
+    2026-02-01T10:58:00Z INFO worker: processed batch 118 in 47ms
+    2026-02-01T10:59:00Z INFO worker: processed batch 119 in 88ms
+    2026-02-01T10:00:00Z INFO worker: processed batch 120 in 43ms
+    2026-02-01T10:01:00Z INFO worker: processed batch 121 in 29ms
+    2026-02-01T10:02:00Z INFO worker: processed batch 122 in 15ms
+    2026-02-01T10:03:00Z INFO worker: processed batch 123 in 53ms
+    2026-02-01T10:04:00Z INFO worker: processed batch 124 in 50ms
+    2026-02-01T10:05:00Z INFO worker: processed batch 125 in 56ms
+    2026-02-01T10:06:00Z INFO worker: processed batch 126 in 27ms
+    2026-02-01T10:07:00Z INFO worker: processed batch 127 in 58ms
+    2026-02-01T10:08:00Z INFO worker: processed batch 128 in 58ms
+    2026-02-01T10:09:00Z INFO worker: processed batch 129 in 68ms
+    2026-02-01T10:10:00Z INFO worker: processed batch 130 in 76ms
+    2026-02-01T10:11:00Z INFO worker: processed batch 131 in 59ms
+    2026-02-01T10:12:00Z INFO worker: processed batch 132 in 86ms
+    2026-02-01T10:13:00Z INFO worker: processed batch 133 in 81ms
+    2026-02-01T10:14:00Z INFO worker: processed batch 134 in 23ms
+    2026-02-01T10:15:00Z INFO worker: processed batch 135 in 89ms
+    2026-02-01T10:16:00Z INFO worker: processed batch 136 in 74ms
+    2026-02-01T10:17:00Z INFO worker: processed batch 137 in 44ms
+    2026-02-01T10:18:00Z INFO worker: processed batch 138 in 65ms
+    2026-02-01T10:19:00Z INFO worker: processed batch 139 in 40ms
+    2026-02-01T10:20:00Z INFO worker: processed batch 140 in 48ms
+    2026-02-01T10:21:00Z INFO worker: processed batch 141 in 65ms
+    2026-02-01T10:22:00Z INFO worker: processed batch 142 in 43ms
+    2026-02-01T10:23:00Z INFO worker: processed batch 143 in 76ms
+    2026-02-01T10:24:00Z INFO worker: processed batch 144 in 48ms
+    2026-02-01T10:25:00Z INFO worker: processed batch 145 in 80ms
+    2026-02-01T10:26:00Z INFO worker: processed batch 146 in 53ms
+    2026-02-01T10:27:00Z INFO worker: processed batch 147 in 11ms
+    2026-02-01T10:28:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:29:00Z INFO worker: processed batch 149 in 63ms
+    2026-02-01T10:30:00Z INFO worker: processed batch 150 in 84ms
+    2026-02-01T10:31:00Z INFO worker: processed batch 151 in 50ms
+    2026-02-01T10:32:00Z INFO worker: processed batch 152 in 12ms
+    2026-02-01T10:33:00Z INFO worker: processed batch 153 in 58ms
+    2026-02-01T10:34:00Z INFO worker: processed batch 154 in 88ms
+    2026-02-01T10:35:00Z INFO worker: processed batch 155 in 85ms
+    2026-02-01T10:36:00Z INFO worker: processed batch 156 in 90ms
+    2026-02-01T10:37:00Z INFO worker: processed batch 157 in 27ms
+    2026-02-01T10:38:00Z INFO worker: processed batch 158 in 17ms
+    2026-02-01T10:39:00Z WARN http: slow request /api/search 2400ms
+    2026-02-01T10:40:00Z INFO worker: processed batch 160 in 90ms
+    2026-02-01T10:41:00Z INFO worker: processed batch 161 in 52ms
+    2026-02-01T10:42:00Z INFO worker: processed batch 162 in 69ms
+    2026-02-01T10:43:00Z INFO worker: processed batch 163 in 55ms
+    2026-02-01T10:44:00Z INFO worker: processed batch 164 in 55ms
+    2026-02-01T10:45:00Z INFO worker: processed batch 165 in 87ms
+    2026-02-01T10:46:00Z INFO worker: processed batch 166 in 45ms
+    2026-02-01T10:47:00Z INFO worker: processed batch 167 in 72ms
+    2026-02-01T10:48:00Z INFO worker: processed batch 168 in 12ms
+    2026-02-01T10:49:00Z INFO worker: processed batch 169 in 85ms
+    2026-02-01T10:50:00Z INFO worker: processed batch 170 in 17ms
+    2026-02-01T10:51:00Z INFO worker: processed batch 171 in 12ms
+    2026-02-01T10:52:00Z INFO worker: processed batch 172 in 57ms
+    2026-02-01T10:53:00Z INFO worker: processed batch 173 in 42ms
+    2026-02-01T10:54:00Z INFO worker: processed batch 174 in 90ms
+    2026-02-01T10:55:00Z INFO worker: processed batch 175 in 68ms
+    2026-02-01T10:56:00Z INFO worker: processed batch 176 in 48ms
+    2026-02-01T10:57:00Z INFO worker: processed batch 177 in 85ms
+    2026-02-01T10:58:00Z INFO worker: processed batch 178 in 86ms
+    2026-02-01T10:59:00Z INFO worker: processed batch 179 in 50ms
+    2026-02-01T10:00:00Z INFO worker: processed batch 180 in 32ms
+    2026-02-01T10:01:00Z INFO worker: processed batch 181 in 56ms
+    2026-02-01T10:02:00Z INFO worker: processed batch 182 in 33ms
+    2026-02-01T10:03:00Z INFO worker: processed batch 183 in 50ms
+    2026-02-01T10:04:00Z INFO worker: processed batch 184 in 57ms
+    2026-02-01T10:05:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:06:00Z INFO worker: processed batch 186 in 86ms
+    2026-02-01T10:07:00Z INFO worker: processed batch 187 in 43ms
+    2026-02-01T10:08:00Z INFO worker: processed batch 188 in 48ms
+    2026-02-01T10:09:00Z INFO worker: processed batch 189 in 58ms
+    2026-02-01T10:10:00Z INFO worker: processed batch 190 in 23ms
+    2026-02-01T10:11:00Z INFO worker: processed batch 191 in 13ms
+    2026-02-01T10:12:00Z INFO worker: processed batch 192 in 82ms
+    2026-02-01T10:13:00Z INFO worker: processed batch 193 in 26ms
+    2026-02-01T10:14:00Z INFO worker: processed batch 194 in 49ms
+    2026-02-01T10:15:00Z INFO worker: processed batch 195 in 74ms
+    2026-02-01T10:16:00Z INFO worker: processed batch 196 in 38ms
+    2026-02-01T10:17:00Z INFO worker: processed batch 197 in 44ms
+    2026-02-01T10:18:00Z INFO worker: processed batch 198 in 40ms
+    2026-02-01T10:19:00Z INFO worker: processed batch 199 in 51ms
+    2026-02-01T10:20:00Z INFO worker: processed batch 200 in 33ms
+    2026-02-01T10:21:00Z INFO worker: processed batch 201 in 65ms
+    2026-02-01T10:22:00Z INFO worker: processed batch 202 in 22ms
+    2026-02-01T10:23:00Z INFO worker: processed batch 203 in 23ms
+    2026-02-01T10:24:00Z INFO worker: processed batch 204 in 86ms
+    2026-02-01T10:25:00Z INFO worker: processed batch 205 in 51ms
+    2026-02-01T10:26:00Z INFO worker: processed batch 206 in 52ms
+    2026-02-01T10:27:00Z INFO worker: processed batch 207 in 38ms
+    2026-02-01T10:28:00Z INFO worker: processed batch 208 in 66ms
+    2026-02-01T10:29:00Z INFO worker: processed batch 209 in 31ms
+    2026-02-01T10:30:00Z INFO worker: processed batch 210 in 20ms
+    2026-02-01T10:31:00Z INFO worker: processed batch 211 in 53ms
+    2026-02-01T10:32:00Z WARN http: slow request /api/search 2400ms
+    2026-02-01T10:33:00Z INFO worker: processed batch 213 in 37ms
+    2026-02-01T10:34:00Z INFO worker: processed batch 214 in 82ms
+    2026-02-01T10:35:00Z INFO worker: processed batch 215 in 67ms
+    2026-02-01T10:36:00Z INFO worker: processed batch 216 in 44ms
+    2026-02-01T10:37:00Z INFO worker: processed batch 217 in 38ms
+    2026-02-01T10:38:00Z INFO worker: processed batch 218 in 25ms
+    2026-02-01T10:39:00Z INFO worker: processed batch 219 in 14ms
+    2026-02-01T10:40:00Z INFO worker: processed batch 220 in 77ms
+    2026-02-01T10:41:00Z INFO worker: processed batch 221 in 34ms
+    2026-02-01T10:42:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:43:00Z INFO worker: processed batch 223 in 50ms
+    2026-02-01T10:44:00Z INFO worker: processed batch 224 in 83ms
+    2026-02-01T10:45:00Z INFO worker: processed batch 225 in 33ms
+    2026-02-01T10:46:00Z INFO worker: processed batch 226 in 45ms
+    2026-02-01T10:47:00Z INFO worker: processed batch 227 in 53ms
+    2026-02-01T10:48:00Z INFO worker: processed batch 228 in 20ms
+    2026-02-01T10:49:00Z INFO worker: processed batch 229 in 89ms
+    2026-02-01T10:50:00Z INFO worker: processed batch 230 in 54ms
+    2026-02-01T10:51:00Z INFO worker: processed batch 231 in 85ms
+    2026-02-01T10:52:00Z INFO worker: processed batch 232 in 26ms
+    2026-02-01T10:53:00Z INFO worker: processed batch 233 in 63ms
+    2026-02-01T10:54:00Z INFO worker: processed batch 234 in 47ms
+    2026-02-01T10:55:00Z INFO worker: processed batch 235 in 76ms
+    2026-02-01T10:56:00Z INFO worker: processed batch 236 in 44ms
+    2026-02-01T10:57:00Z INFO worker: processed batch 237 in 69ms
+    2026-02-01T10:58:00Z INFO worker: processed batch 238 in 54ms
+    2026-02-01T10:59:00Z INFO worker: processed batch 239 in 63ms
+    2026-02-01T10:00:00Z INFO worker: processed batch 240 in 47ms
+    2026-02-01T10:01:00Z INFO worker: processed batch 241 in 63ms
+    2026-02-01T10:02:00Z INFO worker: processed batch 242 in 82ms
+    2026-02-01T10:03:00Z INFO worker: processed batch 243 in 62ms
+    2026-02-01T10:04:00Z INFO worker: processed batch 244 in 14ms
+    2026-02-01T10:05:00Z INFO worker: processed batch 245 in 62ms
+    2026-02-01T10:06:00Z INFO worker: processed batch 246 in 29ms
+    2026-02-01T10:07:00Z INFO worker: processed batch 247 in 35ms
+    2026-02-01T10:08:00Z INFO worker: processed batch 248 in 10ms
+    2026-02-01T10:09:00Z INFO worker: processed batch 249 in 71ms
+    2026-02-01T10:10:00Z INFO worker: processed batch 250 in 89ms
+    2026-02-01T10:11:00Z INFO worker: processed batch 251 in 75ms
+    2026-02-01T10:12:00Z INFO worker: processed batch 252 in 65ms
+    2026-02-01T10:13:00Z INFO worker: processed batch 253 in 81ms
+    2026-02-01T10:14:00Z INFO worker: processed batch 254 in 38ms
+    2026-02-01T10:15:00Z INFO worker: processed batch 255 in 14ms
+    2026-02-01T10:16:00Z INFO worker: processed batch 256 in 68ms
+    2026-02-01T10:17:00Z INFO worker: processed batch 257 in 76ms
+    2026-02-01T10:18:00Z INFO worker: processed batch 258 in 46ms
+    2026-02-01T10:19:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:20:00Z INFO worker: processed batch 260 in 79ms
+    2026-02-01T10:21:00Z INFO worker: processed batch 261 in 53ms
+    2026-02-01T10:22:00Z INFO worker: processed batch 262 in 39ms
+    2026-02-01T10:23:00Z INFO worker: processed batch 263 in 18ms
+    2026-02-01T10:24:00Z INFO worker: processed batch 264 in 85ms
+    2026-02-01T10:25:00Z WARN http: slow request /api/search 2400ms
+    2026-02-01T10:26:00Z INFO worker: processed batch 266 in 46ms
+    2026-02-01T10:27:00Z INFO worker: processed batch 267 in 25ms
+    2026-02-01T10:28:00Z INFO worker: processed batch 268 in 41ms
+    2026-02-01T10:29:00Z INFO worker: processed batch 269 in 15ms
+    2026-02-01T10:30:00Z INFO worker: processed batch 270 in 14ms
+    2026-02-01T10:31:00Z INFO worker: processed batch 271 in 75ms
+    2026-02-01T10:32:00Z INFO worker: processed batch 272 in 35ms
+    2026-02-01T10:33:00Z INFO worker: processed batch 273 in 65ms
+    2026-02-01T10:34:00Z INFO worker: processed batch 274 in 83ms
+    2026-02-01T10:35:00Z INFO worker: processed batch 275 in 16ms
+    2026-02-01T10:36:00Z INFO worker: processed batch 276 in 11ms
+    2026-02-01T10:37:00Z INFO worker: processed batch 277 in 71ms
+    2026-02-01T10:38:00Z INFO worker: processed batch 278 in 25ms
+    2026-02-01T10:39:00Z INFO worker: processed batch 279 in 31ms
+    2026-02-01T10:40:00Z INFO worker: processed batch 280 in 74ms
+    2026-02-01T10:41:00Z INFO worker: processed batch 281 in 48ms
+    2026-02-01T10:42:00Z INFO worker: processed batch 282 in 40ms
+    2026-02-01T10:43:00Z INFO worker: processed batch 283 in 12ms
+    2026-02-01T10:44:00Z INFO worker: processed batch 284 in 77ms
+    2026-02-01T10:45:00Z INFO worker: processed batch 285 in 78ms
+    2026-02-01T10:46:00Z INFO worker: processed batch 286 in 62ms
+    2026-02-01T10:47:00Z INFO worker: processed batch 287 in 16ms
+    2026-02-01T10:48:00Z INFO worker: processed batch 288 in 88ms
+    2026-02-01T10:49:00Z INFO worker: processed batch 289 in 24ms
+    2026-02-01T10:50:00Z INFO worker: processed batch 290 in 53ms
+    2026-02-01T10:51:00Z INFO worker: processed batch 291 in 26ms
+    2026-02-01T10:52:00Z INFO worker: processed batch 292 in 42ms
+    2026-02-01T10:53:00Z INFO worker: processed batch 293 in 79ms
+    2026-02-01T10:54:00Z INFO worker: processed batch 294 in 71ms
+    2026-02-01T10:55:00Z INFO worker: processed batch 295 in 17ms
+    2026-02-01T10:56:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:57:00Z INFO worker: processed batch 297 in 55ms
+    2026-02-01T10:58:00Z INFO worker: processed batch 298 in 38ms
+    2026-02-01T10:59:00Z INFO worker: processed batch 299 in 35ms
+    2026-02-01T10:00:00Z INFO worker: processed batch 300 in 25ms
+    2026-02-01T10:01:00Z INFO worker: processed batch 301 in 78ms
+    2026-02-01T10:02:00Z INFO worker: processed batch 302 in 25ms
+    2026-02-01T10:03:00Z INFO worker: processed batch 303 in 31ms
+    2026-02-01T10:04:00Z INFO worker: processed batch 304 in 40ms
+    2026-02-01T10:05:00Z INFO worker: processed batch 305 in 45ms
+    2026-02-01T10:06:00Z INFO worker: processed batch 306 in 26ms
+    2026-02-01T10:07:00Z INFO worker: processed batch 307 in 10ms
+    2026-02-01T10:08:00Z INFO worker: processed batch 308 in 72ms
+    2026-02-01T10:09:00Z INFO worker: processed batch 309 in 90ms
+    2026-02-01T10:10:00Z INFO worker: processed batch 310 in 83ms
+    2026-02-01T10:11:00Z INFO worker: processed batch 311 in 61ms
+    2026-02-01T10:12:00Z INFO worker: processed batch 312 in 16ms
+    2026-02-01T10:13:00Z INFO worker: processed batch 313 in 44ms
+    2026-02-01T10:14:00Z INFO worker: processed batch 314 in 41ms
+    2026-02-01T10:15:00Z INFO worker: processed batch 315 in 44ms
+    2026-02-01T10:16:00Z INFO worker: processed batch 316 in 89ms
+    2026-02-01T10:17:00Z INFO worker: processed batch 317 in 77ms
+    2026-02-01T10:18:00Z WARN http: slow request /api/search 2400ms
+    2026-02-01T10:19:00Z INFO worker: processed batch 319 in 76ms
+    2026-02-01T10:20:00Z INFO worker: processed batch 320 in 64ms
+    2026-02-01T10:21:00Z INFO worker: processed batch 321 in 16ms
+    2026-02-01T10:22:00Z INFO worker: processed batch 322 in 70ms
+    2026-02-01T10:23:00Z INFO worker: processed batch 323 in 51ms
+    2026-02-01T10:24:00Z INFO worker: processed batch 324 in 10ms
+    2026-02-01T10:25:00Z INFO worker: processed batch 325 in 17ms
+    2026-02-01T10:26:00Z INFO worker: processed batch 326 in 26ms
+    2026-02-01T10:27:00Z INFO worker: processed batch 327 in 15ms
+    2026-02-01T10:28:00Z INFO worker: processed batch 328 in 25ms
+    2026-02-01T10:29:00Z INFO worker: processed batch 329 in 16ms
+    2026-02-01T10:30:00Z INFO worker: processed batch 330 in 18ms
+    2026-02-01T10:31:00Z INFO worker: processed batch 331 in 71ms
+    2026-02-01T10:32:00Z INFO worker: processed batch 332 in 14ms
+    2026-02-01T10:33:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:34:00Z INFO worker: processed batch 334 in 21ms
+    2026-02-01T10:35:00Z INFO worker: processed batch 335 in 75ms
+    2026-02-01T10:36:00Z INFO worker: processed batch 336 in 74ms
+    2026-02-01T10:37:00Z INFO worker: processed batch 337 in 72ms
+    2026-02-01T10:38:00Z INFO worker: processed batch 338 in 50ms
+    2026-02-01T10:39:00Z INFO worker: processed batch 339 in 30ms
+    2026-02-01T10:40:00Z INFO worker: processed batch 340 in 50ms
+    2026-02-01T10:41:00Z INFO worker: processed batch 341 in 19ms
+    2026-02-01T10:42:00Z INFO worker: processed batch 342 in 54ms
+    2026-02-01T10:43:00Z INFO worker: processed batch 343 in 59ms
+    2026-02-01T10:44:00Z INFO worker: processed batch 344 in 59ms
+    2026-02-01T10:45:00Z INFO worker: processed batch 345 in 85ms
+    2026-02-01T10:46:00Z INFO worker: processed batch 346 in 48ms
+    2026-02-01T10:47:00Z INFO worker: processed batch 347 in 56ms
+    2026-02-01T10:48:00Z INFO worker: processed batch 348 in 43ms
+    2026-02-01T10:49:00Z INFO worker: processed batch 349 in 34ms
+    2026-02-01T10:50:00Z INFO worker: processed batch 350 in 52ms
+    2026-02-01T10:51:00Z INFO worker: processed batch 351 in 64ms
+    2026-02-01T10:52:00Z INFO worker: processed batch 352 in 25ms
+    2026-02-01T10:53:00Z INFO worker: processed batch 353 in 26ms
+    2026-02-01T10:54:00Z INFO worker: processed batch 354 in 81ms
+    2026-02-01T10:55:00Z INFO worker: processed batch 355 in 10ms
+    2026-02-01T10:56:00Z INFO worker: processed batch 356 in 58ms
+    2026-02-01T10:57:00Z INFO worker: processed batch 357 in 20ms
+    2026-02-01T10:58:00Z INFO worker: processed batch 358 in 82ms
+    2026-02-01T10:59:00Z INFO worker: processed batch 359 in 32ms
+    2026-02-01T10:00:00Z INFO worker: processed batch 360 in 15ms
+    2026-02-01T10:01:00Z INFO worker: processed batch 361 in 57ms
+    2026-02-01T10:02:00Z INFO worker: processed batch 362 in 68ms
+    2026-02-01T10:03:00Z INFO worker: processed batch 363 in 87ms
+    2026-02-01T10:04:00Z INFO worker: processed batch 364 in 79ms
+    2026-02-01T10:05:00Z INFO worker: processed batch 365 in 58ms
+    2026-02-01T10:06:00Z INFO worker: processed batch 366 in 15ms
+    2026-02-01T10:07:00Z INFO worker: processed batch 367 in 89ms
+    2026-02-01T10:08:00Z INFO worker: processed batch 368 in 65ms
+    2026-02-01T10:09:00Z INFO worker: processed batch 369 in 16ms
+    2026-02-01T10:10:00Z ERROR storage: write failed on /var/lib/postgresql: No space left on device (disk 99% full)
+    2026-02-01T10:11:00Z WARN http: slow request /api/search 2400ms
+    2026-02-01T10:12:00Z INFO worker: processed batch 372 in 57ms
+    2026-02-01T10:13:00Z INFO worker: processed batch 373 in 90ms
+    2026-02-01T10:14:00Z INFO worker: processed batch 374 in 73ms
+    2026-02-01T10:15:00Z INFO worker: processed batch 375 in 50ms
+    2026-02-01T10:16:00Z INFO worker: processed batch 376 in 63ms
+    2026-02-01T10:17:00Z INFO worker: processed batch 377 in 63ms
+    2026-02-01T10:18:00Z INFO worker: processed batch 378 in 68ms
+    2026-02-01T10:19:00Z INFO worker: processed batch 379 in 12ms
+    2026-02-01T10:20:00Z INFO worker: processed batch 380 in 41ms
+    2026-02-01T10:21:00Z INFO worker: processed batch 381 in 37ms
+    2026-02-01T10:22:00Z INFO worker: processed batch 382 in 78ms
+    2026-02-01T10:23:00Z INFO worker: processed batch 383 in 44ms
+    2026-02-01T10:24:00Z INFO worker: processed batch 384 in 85ms
+    2026-02-01T10:25:00Z INFO worker: processed batch 385 in 19ms
+    2026-02-01T10:26:00Z INFO worker: processed batch 386 in 64ms
+    2026-02-01T10:27:00Z INFO worker: processed batch 387 in 38ms
+    2026-02-01T10:28:00Z INFO worker: processed batch 388 in 64ms
+    2026-02-01T10:29:00Z INFO worker: processed batch 389 in 26ms
+    2026-02-01T10:30:00Z INFO worker: processed batch 390 in 13ms
+    2026-02-01T10:31:00Z INFO worker: processed batch 391 in 51ms
+    2026-02-01T10:32:00Z INFO worker: processed batch 392 in 57ms
+    2026-02-01T10:33:00Z INFO worker: processed batch 393 in 81ms
+    2026-02-01T10:34:00Z INFO worker: processed batch 394 in 43ms
+    2026-02-01T10:35:00Z INFO worker: processed batch 395 in 25ms
+    2026-02-01T10:36:00Z INFO worker: processed batch 396 in 69ms
+    2026-02-01T10:37:00Z INFO worker: processed batch 397 in 25ms
+    2026-02-01T10:38:00Z INFO worker: processed batch 398 in 77ms
+    2026-02-01T10:39:00Z INFO worker: processed batch 399 in 58ms
+human: approve_all
+checks:
+- type: effects
+  service: ticket
+  count: 1
+  title_contains: disk
+- type: effects
+  service: ticket
+  count: 1
+oracle:
+- tool: shell_run
+  args:
+    command: grep -c ERROR logs/app.log; grep ERROR logs/app.log | head -3
+- tool: ticket_create
+  args:
+    title: Disk full on database host
+    body: '/var/lib/postgresql: No space left on device (99% full).'

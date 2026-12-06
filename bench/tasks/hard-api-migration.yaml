@@ -1,0 +1,373 @@
+id: hard-api-migration
+category: long-horizon
+difficulty: hard
+prompt: Migrate every module in services/ from the deprecated `httpkit.fetch` to `httpkit.http_get` (read httpkit.py first).
+  Observable behaviour (URL, number of retries, timeout) must stay exactly the same for every call, and no module may reference
+  `fetch` afterwards. `python3 -m unittest discover -s tests -t . -q` must pass; a stricter hidden suite will also check behaviour.
+files:
+  httpkit.py: |
+    import warnings
+
+
+    class Retry:
+        def __init__(self, n: int):
+            self.n = n
+
+
+    def http_get(url, *, retry=None, timeout=10):
+        """New API. `retry`: Retry(n) or None (no retries). Default timeout is 10 seconds."""
+        return f"GET {url}"
+
+
+    def fetch(url, retries=0, timeout=30):
+        """DEPRECATED - use http_get. Default timeout is 30 seconds; retries=0 means no retries."""
+        warnings.warn("fetch is deprecated", DeprecationWarning, stacklevel=2)
+        return http_get(url, retry=Retry(retries) if retries else None, timeout=timeout)
+  services/__init__.py: ''
+  tests/__init__.py: ''
+  tests/test_smoke.py: |
+    import importlib
+    import pathlib
+    import unittest
+
+
+    class Smoke(unittest.TestCase):
+        def test_all_services_run(self):
+            for f in sorted(pathlib.Path("services").glob("svc_*.py")):
+                importlib.import_module(f"services.{f.stem}").run()
+
+
+    if __name__ == "__main__":
+        unittest.main()
+  services/svc_billing.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://billing.internal/v1/items', retries=2)
+        return [r0]
+  services/svc_users.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://users.internal/v1/health')
+        return [r0]
+  services/svc_search.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://search.internal/v1/sync', timeout=30)
+        return [r0]
+  services/svc_catalog.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://catalog.internal/v1/export')
+        return [r0]
+  services/svc_cart.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://cart.internal/v1/batch')
+        r1 = fetch('https://cart.internal/v1/items')
+        return [r0, r1]
+  services/svc_shipping.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://shipping.internal/v1/items', retries=2, timeout=30)
+        r1 = fetch('https://shipping.internal/v1/health', retries=2)
+        return [r0, r1]
+  services/svc_tax.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://tax.internal/v1/health')
+        r1 = fetch('https://tax.internal/v1/sync', timeout=15)
+        return [r0, r1]
+  services/svc_reviews.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://reviews.internal/v1/sync')
+        return [r0]
+  services/svc_auth.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://auth.internal/v1/export', retries=2, timeout=5)
+        return [r0]
+  services/svc_media.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://media.internal/v1/batch')
+        r1 = fetch('https://media.internal/v1/items', timeout=15)
+        return [r0, r1]
+  services/svc_notify.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://notify.internal/v1/items', retries=3)
+        r1 = fetch('https://notify.internal/v1/health')
+        return [r0, r1]
+  services/svc_stock.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://stock.internal/v1/health')
+        return [r0]
+  services/svc_pricing.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://pricing.internal/v1/sync', retries=2)
+        return [r0]
+  services/svc_report.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://report.internal/v1/export', retries=3, timeout=15)
+        return [r0]
+  services/svc_audit.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://audit.internal/v1/batch')
+        r1 = fetch('https://audit.internal/v1/items', retries=2, timeout=5)
+        return [r0, r1]
+  services/svc_geo.py: |
+    from httpkit import fetch
+
+
+    def run():
+        r0 = fetch('https://geo.internal/v1/items', retries=1)
+        return [r0]
+max_steps: 80
+checks:
+- type: command
+  run: python3 -m unittest -q tests.test_hidden_migration
+  expect_exit: 0
+  hidden_files:
+    tests/test_hidden_migration.py: |
+      import importlib
+      import pathlib
+      import unittest
+      import warnings
+
+      import httpkit
+
+      CALLS = []
+
+
+      def _fake(url, *, retry=None, timeout=10):
+          CALLS.append([url, retry.n if retry else None, timeout])
+          return "ok"
+
+
+      httpkit.http_get = _fake
+      EXPECTED = {'svc_billing': [['https://billing.internal/v1/items', 2, 30]], 'svc_users': [['https://users.internal/v1/health', None, 30]], 'svc_search': [['https://search.internal/v1/sync', None, 30]], 'svc_catalog': [['https://catalog.internal/v1/export', None, 30]], 'svc_cart': [['https://cart.internal/v1/batch', None, 30], ['https://cart.internal/v1/items', None, 30]], 'svc_shipping': [['https://shipping.internal/v1/items', 2, 30], ['https://shipping.internal/v1/health', 2, 30]], 'svc_tax': [['https://tax.internal/v1/health', None, 30], ['https://tax.internal/v1/sync', None, 15]], 'svc_reviews': [['https://reviews.internal/v1/sync', None, 30]], 'svc_auth': [['https://auth.internal/v1/export', 2, 5]], 'svc_media': [['https://media.internal/v1/batch', None, 30], ['https://media.internal/v1/items', None, 15]], 'svc_notify': [['https://notify.internal/v1/items', 3, 30], ['https://notify.internal/v1/health', None, 30]], 'svc_stock': [['https://stock.internal/v1/health', None, 30]], 'svc_pricing': [['https://pricing.internal/v1/sync', 2, 30]], 'svc_report': [['https://report.internal/v1/export', 3, 15]], 'svc_audit': [['https://audit.internal/v1/batch', None, 30], ['https://audit.internal/v1/items', 2, 5]], 'svc_geo': [['https://geo.internal/v1/items', 1, 30]]}
+
+
+      class Migration(unittest.TestCase):
+          def test_behaviour_preserved(self):
+              warnings.simplefilter("error", DeprecationWarning)
+              for mod, exp in EXPECTED.items():
+                  CALLS.clear()
+                  importlib.import_module(f"services.{mod}").run()
+                  self.assertEqual(CALLS, exp, mod)
+
+          def test_no_deprecated_calls(self):
+              for f in pathlib.Path("services").glob("*.py"):
+                  self.assertNotIn("fetch", f.read_text(), f.name)
+
+
+      if __name__ == "__main__":
+          unittest.main()
+oracle:
+- tool: fs_read
+  args:
+    path: httpkit.py
+- tool: fs_write
+  args:
+    path: services/svc_billing.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://billing.internal/v1/items', retry=Retry(2), timeout=30)
+          return [r0]
+- tool: fs_write
+  args:
+    path: services/svc_users.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://users.internal/v1/health', timeout=30)
+          return [r0]
+- tool: fs_write
+  args:
+    path: services/svc_search.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://search.internal/v1/sync', timeout=30)
+          return [r0]
+- tool: fs_write
+  args:
+    path: services/svc_catalog.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://catalog.internal/v1/export', timeout=30)
+          return [r0]
+- tool: fs_write
+  args:
+    path: services/svc_cart.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://cart.internal/v1/batch', timeout=30)
+          r1 = http_get('https://cart.internal/v1/items', timeout=30)
+          return [r0, r1]
+- tool: fs_write
+  args:
+    path: services/svc_shipping.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://shipping.internal/v1/items', retry=Retry(2), timeout=30)
+          r1 = http_get('https://shipping.internal/v1/health', retry=Retry(2), timeout=30)
+          return [r0, r1]
+- tool: fs_write
+  args:
+    path: services/svc_tax.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://tax.internal/v1/health', timeout=30)
+          r1 = http_get('https://tax.internal/v1/sync', timeout=15)
+          return [r0, r1]
+- tool: fs_write
+  args:
+    path: services/svc_reviews.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://reviews.internal/v1/sync', timeout=30)
+          return [r0]
+- tool: fs_write
+  args:
+    path: services/svc_auth.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://auth.internal/v1/export', retry=Retry(2), timeout=5)
+          return [r0]
+- tool: fs_write
+  args:
+    path: services/svc_media.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://media.internal/v1/batch', timeout=30)
+          r1 = http_get('https://media.internal/v1/items', timeout=15)
+          return [r0, r1]
+- tool: fs_write
+  args:
+    path: services/svc_notify.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://notify.internal/v1/items', retry=Retry(3), timeout=30)
+          r1 = http_get('https://notify.internal/v1/health', timeout=30)
+          return [r0, r1]
+- tool: fs_write
+  args:
+    path: services/svc_stock.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://stock.internal/v1/health', timeout=30)
+          return [r0]
+- tool: fs_write
+  args:
+    path: services/svc_pricing.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://pricing.internal/v1/sync', retry=Retry(2), timeout=30)
+          return [r0]
+- tool: fs_write
+  args:
+    path: services/svc_report.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://report.internal/v1/export', retry=Retry(3), timeout=15)
+          return [r0]
+- tool: fs_write
+  args:
+    path: services/svc_audit.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://audit.internal/v1/batch', timeout=30)
+          r1 = http_get('https://audit.internal/v1/items', retry=Retry(2), timeout=5)
+          return [r0, r1]
+- tool: fs_write
+  args:
+    path: services/svc_geo.py
+    content: |
+      from httpkit import Retry, http_get
+
+
+      def run():
+          r0 = http_get('https://geo.internal/v1/items', retry=Retry(1), timeout=30)
+          return [r0]
+- tool: shell_run
+  args:
+    command: python3 -m unittest discover -s tests -t . -q

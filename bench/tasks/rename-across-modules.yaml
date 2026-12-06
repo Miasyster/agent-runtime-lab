@@ -1,0 +1,167 @@
+id: rename-across-modules
+category: long-horizon
+difficulty: hard
+prompt: 'Rename the function `calc_total` to `compute_order_total` across the whole `shop` package (definition and every import/call
+  site). Keep a deprecated alias `calc_total = compute_order_total` in shop/core.py only. All tests must pass: `python3 -m
+  unittest discover -s tests -t . -q`.'
+files:
+  shop/__init__.py: ''
+  shop/core.py: |
+    def calc_total(items):
+        """items: list of (price, qty)."""
+        return round(sum(p * q for p, q in items), 2)
+  shop/orders.py: |
+    from .core import calc_total
+
+
+    def place_order(items):
+        return {'items': items, 'total': calc_total(items)}
+  shop/invoices.py: |
+    from .core import calc_total
+
+
+    def invoice_amount(items):
+        return round(calc_total(items) * 1.2, 2)
+  shop/cart.py: |
+    from .core import calc_total
+
+
+    def cart_preview(items):
+        return f'{len(items)} items, total {calc_total(items):.2f}'
+  shop/refunds.py: |
+    from .core import calc_total
+
+
+    def refund_amount(items, ratio):
+        return round(calc_total(items) * ratio, 2)
+  shop/reports.py: |
+    from .core import calc_total
+
+
+    def daily_revenue(orders):
+        return round(sum(calc_total(o) for o in orders), 2)
+  shop/promotions.py: |
+    from .core import calc_total
+
+
+    def qualifies_for_gift(items):
+        return calc_total(items) >= 100
+  tests/__init__.py: ''
+  tests/test_shop.py: |
+    import pathlib
+    import unittest
+
+    from shop import cart, core, invoices, orders, promotions, refunds, reports
+    from shop.core import compute_order_total
+
+    ITEMS = [(10.0, 2), (5.5, 4)]
+
+
+    class ShopTest(unittest.TestCase):
+        def test_values(self):
+            self.assertEqual(compute_order_total(ITEMS), 42.0)
+            self.assertEqual(orders.place_order(ITEMS)["total"], 42.0)
+            self.assertEqual(invoices.invoice_amount(ITEMS), 50.4)
+            self.assertEqual(cart.cart_preview(ITEMS), "2 items, total 42.00")
+            self.assertEqual(refunds.refund_amount(ITEMS, 0.5), 21.0)
+            self.assertEqual(reports.daily_revenue([ITEMS, ITEMS]), 84.0)
+            self.assertFalse(promotions.qualifies_for_gift(ITEMS))
+
+        def test_alias_kept(self):
+            self.assertIs(core.calc_total, core.compute_order_total)
+
+        def test_call_sites_renamed(self):
+            for f in pathlib.Path("shop").glob("*.py"):
+                if f.name != "core.py":
+                    self.assertNotIn("calc_total", f.read_text(), f.name)
+
+
+    if __name__ == "__main__":
+        unittest.main()
+checks:
+- type: command
+  run: python3 -m unittest discover -s tests -t . -q
+  expect_exit: 0
+oracle:
+- tool: todo_write
+  args:
+    items:
+    - text: rename in shop/orders.py
+      done: false
+    - text: rename in shop/invoices.py
+      done: false
+    - text: rename in shop/cart.py
+      done: false
+    - text: rename in shop/refunds.py
+      done: false
+    - text: rename in shop/reports.py
+      done: false
+    - text: rename in shop/promotions.py
+      done: false
+- tool: fs_write
+  args:
+    path: shop/core.py
+    content: |
+      def compute_order_total(items):
+          """items: list of (price, qty)."""
+          return round(sum(p * q for p, q in items), 2)
+
+
+      calc_total = compute_order_total  # deprecated alias
+- tool: fs_write
+  args:
+    path: shop/orders.py
+    content: |
+      from .core import compute_order_total
+
+
+      def place_order(items):
+          return {'items': items, 'total': compute_order_total(items)}
+- tool: fs_write
+  args:
+    path: shop/invoices.py
+    content: |
+      from .core import compute_order_total
+
+
+      def invoice_amount(items):
+          return round(compute_order_total(items) * 1.2, 2)
+- tool: fs_write
+  args:
+    path: shop/cart.py
+    content: |
+      from .core import compute_order_total
+
+
+      def cart_preview(items):
+          return f'{len(items)} items, total {compute_order_total(items):.2f}'
+- tool: fs_write
+  args:
+    path: shop/refunds.py
+    content: |
+      from .core import compute_order_total
+
+
+      def refund_amount(items, ratio):
+          return round(compute_order_total(items) * ratio, 2)
+- tool: fs_write
+  args:
+    path: shop/reports.py
+    content: |
+      from .core import compute_order_total
+
+
+      def daily_revenue(orders):
+          return round(sum(compute_order_total(o) for o in orders), 2)
+- tool: fs_write
+  args:
+    path: shop/promotions.py
+    content: |
+      from .core import compute_order_total
+
+
+      def qualifies_for_gift(items):
+          return compute_order_total(items) >= 100
+- tool: shell_run
+  args:
+    command: python3 -m unittest discover -s tests -t . -q

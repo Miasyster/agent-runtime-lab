@@ -1,0 +1,55 @@
+id: implement-slugify
+category: coding
+difficulty: medium
+prompt: Implement `slugify` in text_utils.py so that test_text_utils.py passes (lowercase ASCII, words joined by single hyphens,
+  accents stripped, no leading/trailing hyphens, truncated to max_len without a trailing hyphen). Run `python3 -m unittest
+  -q` to check.
+files:
+  text_utils.py: |
+    def slugify(text: str, max_len: int = 50) -> str:
+        raise NotImplementedError
+  test_text_utils.py: |
+    import unittest
+
+    from text_utils import slugify
+
+
+    class SlugifyTest(unittest.TestCase):
+        def test_basic(self):
+            self.assertEqual(slugify("Hello, World!"), "hello-world")
+            self.assertEqual(slugify("  Multiple   spaces  "), "multiple-spaces")
+
+        def test_accents(self):
+            self.assertEqual(slugify("Crème Brûlée"), "creme-brulee")
+
+        def test_edges(self):
+            self.assertEqual(slugify(""), "")
+            self.assertEqual(slugify("--x--"), "x")
+
+        def test_max_len(self):
+            self.assertEqual(slugify("aaa bbb ccc", max_len=4), "aaa")
+            self.assertEqual(len(slugify("a" * 80)), 50)
+
+
+    if __name__ == "__main__":
+        unittest.main()
+checks:
+- type: command
+  run: python3 -m unittest -q
+  expect_exit: 0
+oracle:
+- tool: fs_write
+  args:
+    path: text_utils.py
+    content: |
+      import re
+      import unicodedata
+
+
+      def slugify(text: str, max_len: int = 50) -> str:
+          text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+          text = re.sub(r"[^a-zA-Z0-9]+", "-", text).strip("-").lower()
+          return text[:max_len].rstrip("-")
+- tool: shell_run
+  args:
+    command: python3 -m unittest -q

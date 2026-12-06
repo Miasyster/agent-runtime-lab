@@ -1,0 +1,183 @@
+id: hard-etl
+category: data
+difficulty: hard
+prompt: |-
+  orders.csv is an export from a legacy system. Compute monthly paid revenue in USD and write answer.json as {"monthly_usd": {"YYYY-MM": <float, 2 decimals>, ...}, "rows_used": <int>}.
+  Rules: (1) if an order_id appears more than once, only its FIRST row counts, whatever its status; (2) only status 'paid' counts (case/whitespace-insensitive); (3) dates come in several formats; (4) amounts may contain '$', thousands separators and spaces; (5) an empty currency means USD and currency codes are case-insensitive; (6) convert with fx.json (USD per 1 unit); (7) round only the final monthly totals. rows_used = number of rows that contributed.
+files:
+  orders.csv: "order_id,date,amount,currency,status\nA1148,Jan 01 2026,$768.94,eur,PAID\nA1066,09/02/2026,  38.15 ,usd,paid\n\
+    A1054,23/01/2026,  1054.86 ,,cancelled\nA1220,2026-03-25,516.45,eur,PAID\nA1336,2026-02-20,$2426.93,eur,PAID\nA1292,22/03/2026,$1433.75,EUR,cancelled\n\
+    A1247,Apr 22 2026,411.47,eur,PAID\nA1344,2026-02-19,$208.57,USD,refunded\nA1141,Mar 27 2026,$829.02,GBP,refunded\nA1156,2026-04-18,648.27,eur,paid\n\
+    A1362,08/04/2026,  1365.06 ,eur,paid\nA1196,2026-02-15,$142.63,usd,paid\nA1083,2026-02-22,  2434.42 ,USD,refunded\nA1227,2026-01-12,$2436.05,usd,paid\n\
+    A1018,09/01/2026,$1372.04,GBP,paid\nA1046,Jan 18 2026,  1624.81 ,eur,refunded\nA1122,04/03/2026,414.83,usd,PAID\nA1336,2026-04-27,\
+    \  2238.27 ,usd,paid\nA1354,18/02/2026,$1064.50,eur,refunded\nA1281,27/01/2026,  273.79 ,EUR,PAID\nA1286,2026-04-08,\"\
+    2,378.94\",GBP,refunded\nA1352,Jan 08 2026,$2394.17,,PAID\nA1002,2026-03-13,\"1,964.65\",,Paid \nA1104,Jan 06 2026,$1124.96,USD,Paid\
+    \ \nA1358,Mar 16 2026,  1723.46 ,,refunded\nA1090,2026-03-09,568.56,usd,Paid \nA1009,20/04/2026,$731.19,usd,PAID\nA1154,2026-03-11,$970.71,,Paid\
+    \ \nA1283,18/03/2026,$1728.49,EUR,PAID\nA1074,Mar 04 2026,\"1,158.42\",GBP,refunded\nA1226,2026-01-28,650.40,EUR,refunded\n\
+    A1324,02/04/2026,$2018.52,EUR,PAID\nA1289,2026-02-20,  453.32 ,usd,refunded\nA1347,2026-03-10,  1562.89 ,,refunded\nA1086,Jan\
+    \ 04 2026,458.96,EUR,refunded\nA1349,24/02/2026,  1173.78 ,GBP,refunded\nA1024,Jan 20 2026,258.72,EUR,PAID\nA1047,2026-02-28,$517.61,GBP,refunded\n\
+    A1113,22/04/2026,\"1,330.54\",,refunded\nA1379,Mar 15 2026,  2453.64 ,EUR,PAID\nA1194,2026-03-27,$1230.38,,paid\nA1333,07/02/2026,\"\
+    1,018.80\",USD,PAID\nA1376,2026-04-16,$1474.57,GBP,paid\nA1161,22/01/2026,\"1,115.31\",usd,PAID\nA1294,Apr 01 2026,  2246.67\
+    \ ,usd,refunded\nA1093,Apr 07 2026,\"1,933.70\",usd,paid\nA1200,2026-04-09,$1843.48,usd,PAID\nA1379,2026-03-24,361.56,eur,refunded\n\
+    A1237,03/01/2026,\"1,184.66\",,PAID\nA1060,Jan 25 2026,  1517.27 ,,paid\nA1177,Mar 09 2026,$712.97,eur,refunded\nA1151,2026-03-24,\
+    \  552.84 ,eur,refunded\nA1078,2026-01-23,\"1,668.64\",,PAID\nA1128,Jan 27 2026,201.08,USD,cancelled\nA1244,17/01/2026,\
+    \  682.36 ,usd,cancelled\nA1331,Jan 07 2026,  1650.86 ,USD,cancelled\nA1067,2026-02-27,  1223.34 ,,paid\nA1133,20/01/2026,\
+    \  1898.64 ,eur,Paid \nA1023,2026-01-05,$1992.73,,refunded\nA1262,01/04/2026,$207.27,GBP,cancelled\nA1367,2026-01-27,522.15,EUR,paid\n\
+    A1071,20/01/2026,\"1,881.22\",EUR,refunded\nA1346,2026-02-27,  667.71 ,USD,refunded\nA1367,Feb 04 2026,\"1,077.37\",EUR,cancelled\n\
+    A1256,2026-04-11,\"1,778.72\",GBP,cancelled\nA1217,2026-04-07,\"1,398.03\",GBP,paid\nA1288,2026-01-25,\"1,841.30\",USD,refunded\n\
+    A1190,2026-01-25,\"1,118.43\",EUR,PAID\nA1178,Feb 15 2026,$1948.65,GBP,paid\nA1219,2026-04-26,  1011.18 ,usd,Paid \nA1328,Jan\
+    \ 06 2026,\"2,200.52\",USD,paid\nA1168,Feb 04 2026,  1671.79 ,,PAID\nA1200,14/02/2026,$321.66,eur,refunded\nA1305,Apr\
+    \ 22 2026,$447.10,usd,cancelled\nA1173,2026-02-27,$2229.52,eur,paid\nA1248,Apr 12 2026,$2315.23,,paid\nA1140,2026-02-04,\"\
+    1,525.41\",GBP,Paid \nA1125,Jan 27 2026,$1310.55,GBP,paid\nA1109,2026-02-18,$1230.93,,cancelled\nA1209,Mar 12 2026,$555.64,,paid\n\
+    A1192,Mar 19 2026,294.21,EUR,paid\nA1094,28/01/2026,712.31,GBP,paid\nA1051,11/03/2026,  1429.22 ,usd,cancelled\nA1317,Feb\
+    \ 28 2026,  1906.59 ,,refunded\nA1144,Jan 25 2026,  1962.3 ,,paid\nA1234,Apr 21 2026,$112.37,USD,cancelled\nA1185,2026-04-25,\"\
+    1,359.33\",,cancelled\nA1098,Jan 09 2026,$487.59,usd,refunded\nA1001,09/03/2026,\"1,307.40\",eur,Paid \nA1215,Feb 04 2026,$516.23,USD,Paid\
+    \ \nA1061,06/03/2026,\"2,079.82\",EUR,paid\nA1003,2026-03-17,\"1,038.50\",usd,paid\nA1101,Jan 26 2026,\"2,249.40\",,paid\n\
+    A1001,2026-02-12,\"1,845.02\",eur,Paid \nA1358,19/03/2026,\"2,190.66\",EUR,PAID\nA1031,2026-02-01,153.88,USD,paid\nA1071,23/01/2026,$1322.53,usd,refunded\n\
+    A1367,2026-01-28,\"1,385.93\",USD,PAID\nA1258,2026-04-28,\"1,428.06\",GBP,refunded\nA1297,Jan 11 2026,  1373.05 ,eur,paid\n\
+    A1249,2026-03-03,  1986.69 ,GBP,cancelled\nA1339,2026-03-10,  1053.57 ,USD,paid\nA1038,Mar 13 2026,  1431.34 ,usd,paid\n\
+    A1296,2026-01-17,$562.58,,paid\nA1277,Jan 15 2026,$1661.84,GBP,paid\nA1198,2026-01-17,83.18,eur,cancelled\nA1196,Jan 23\
+    \ 2026,  2447.85 ,GBP,paid\nA1104,2026-03-05,\"1,951.12\",GBP,cancelled\nA1366,Apr 06 2026,979.09,EUR,refunded\nA1219,2026-02-19,\"\
+    2,278.28\",usd,paid\nA1297,2026-04-07,  2008.85 ,usd,refunded\nA1230,04/01/2026,  872.22 ,usd,PAID\nA1043,28/02/2026,\
+    \  2403.39 ,GBP,PAID\nA1099,Jan 12 2026,$1677.87,eur,paid\nA1102,Jan 06 2026,93.04,GBP,paid\nA1114,2026-01-18,  491.13\
+    \ ,USD,PAID\nA1118,Mar 20 2026,$293.78,GBP,paid\nA1288,2026-02-15,$1752.28,USD,PAID\nA1363,2026-04-27,  455.58 ,,Paid\
+    \ \nA1274,2026-03-17,\"1,508.59\",,refunded\nA1365,20/04/2026,$1490.59,GBP,paid\nA1200,2026-01-16,\"1,481.79\",eur,cancelled\n\
+    A1045,Jan 10 2026,$462.71,EUR,Paid \nA1372,13/03/2026,  2271.34 ,,PAID\nA1195,23/03/2026,  1903.0 ,usd,paid\nA1330,11/04/2026,580.98,,cancelled\n\
+    A1209,23/02/2026,$2294.76,,Paid \nA1320,2026-01-23,\"1,759.75\",usd,PAID\nA1041,2026-02-19,  373.74 ,eur,PAID\nA1185,Jan\
+    \ 24 2026,$587.99,USD,Paid \nA1120,16/04/2026,\"1,842.53\",,Paid \nA1184,2026-04-03,  571.05 ,EUR,cancelled\nA1037,2026-03-18,\
+    \  1895.39 ,USD,PAID\nA1348,Jan 27 2026,  294.5 ,,paid\nA1296,07/03/2026,$1544.73,GBP,paid\nA1113,Mar 27 2026,$32.25,usd,paid\n\
+    A1224,2026-02-06,  1623.48 ,eur,Paid \nA1346,17/02/2026,$2075.60,,cancelled\nA1224,2026-01-11,  1463.26 ,USD,refunded\n\
+    A1183,Jan 13 2026,\"1,142.68\",EUR,paid\nA1092,04/04/2026,$1260.45,usd,paid\nA1051,27/01/2026,$658.70,,refunded\nA1186,Mar\
+    \ 20 2026,$554.71,USD,cancelled\nA1099,Apr 15 2026,  180.82 ,usd,Paid \nA1023,Jan 18 2026,\"1,150.35\",eur,cancelled\n\
+    A1074,2026-03-16,$19.21,GBP,paid\nA1252,12/04/2026,  2458.58 ,usd,paid\nA1146,18/02/2026,  182.37 ,USD,paid\nA1121,Feb\
+    \ 22 2026,$2133.42,GBP,cancelled\nA1232,2026-04-02,577.36,EUR,PAID\nA1310,2026-03-11,$2128.50,GBP,Paid \nA1015,Feb 13\
+    \ 2026,  863.49 ,EUR,paid\nA1209,2026-03-06,$1966.42,USD,PAID\nA1123,17/04/2026,\"1,630.80\",GBP,PAID\nA1271,2026-04-11,713.02,GBP,paid\n\
+    A1258,2026-02-16,  98.16 ,eur,cancelled\nA1236,Jan 05 2026,\"2,222.58\",EUR,PAID\nA1352,28/04/2026,  926.14 ,eur,Paid\
+    \ \nA1211,16/04/2026,  771.64 ,usd,paid\nA1030,04/03/2026,  704.07 ,USD,cancelled\nA1161,18/02/2026,  1133.18 ,GBP,PAID\n\
+    A1141,Mar 20 2026,  1378.42 ,USD,Paid \nA1091,26/02/2026,\"1,208.39\",EUR,PAID\nA1304,Mar 28 2026,  2258.68 ,,Paid \n\
+    A1202,18/02/2026,  2145.97 ,eur,paid\nA1020,Feb 27 2026,$242.49,usd,paid\nA1081,15/04/2026,$7.22,,paid\nA1350,2026-01-06,$2158.66,USD,Paid\
+    \ \nA1008,Jan 19 2026,  391.94 ,GBP,refunded\nA1136,10/01/2026,  1091.0 ,USD,cancelled\nA1295,2026-01-28,$290.11,EUR,refunded\n\
+    A1083,18/03/2026,  1475.77 ,GBP,paid\nA1184,Jan 06 2026,726.58,GBP,cancelled\nA1243,2026-01-16,$278.57,USD,PAID\nA1240,21/04/2026,$1553.86,GBP,PAID\n\
+    A1186,2026-03-23,343.82,eur,paid\nA1176,2026-01-14,512.00,EUR,Paid \nA1318,Feb 18 2026,$1455.09,USD,paid\nA1374,11/02/2026,\"\
+    2,150.39\",,PAID\nA1083,13/01/2026,  965.74 ,USD,cancelled\nA1074,Apr 01 2026,446.12,usd,cancelled\nA1319,2026-02-16,\"\
+    1,147.79\",USD,cancelled\nA1222,06/03/2026,$1835.86,usd,paid\nA1202,10/03/2026,  221.24 ,USD,paid\nA1002,2026-04-25,\"\
+    1,466.49\",,refunded\nA1310,22/04/2026,$2196.40,eur,cancelled\nA1166,2026-02-02,  1759.56 ,eur,paid\nA1036,Jan 05 2026,\
+    \  742.89 ,eur,Paid \nA1312,Feb 05 2026,\"1,941.42\",USD,Paid \nA1357,2026-01-25,36.38,EUR,cancelled\nA1294,2026-01-02,\
+    \  48.52 ,EUR,cancelled\nA1196,Feb 26 2026,  1615.55 ,,PAID\nA1130,2026-02-02,  430.58 ,GBP,refunded\nA1140,18/04/2026,$1070.72,EUR,refunded\n\
+    A1299,28/04/2026,$1287.02,GBP,paid\nA1247,Apr 20 2026,833.34,GBP,refunded\nA1299,2026-03-28,  2060.11 ,,Paid \nA1149,14/04/2026,$603.01,USD,Paid\
+    \ \nA1001,2026-01-28,\"1,747.30\",USD,refunded\nA1380,Jan 16 2026,\"2,399.87\",usd,PAID\nA1279,23/01/2026,\"1,243.53\"\
+    ,eur,refunded\nA1275,2026-02-03,259.73,USD,paid\nA1347,2026-03-15,  2420.58 ,usd,PAID\nA1030,06/03/2026,\"1,425.08\",eur,refunded\n\
+    A1035,2026-01-25,  264.1 ,eur,refunded\nA1081,20/04/2026,$1946.67,eur,refunded\nA1315,Apr 16 2026,\"2,008.44\",GBP,paid\n\
+    A1111,24/04/2026,  1931.22 ,USD,paid\nA1064,2026-02-03,$1707.95,EUR,PAID\nA1257,23/04/2026,  1162.8 ,usd,cancelled\nA1119,Mar\
+    \ 26 2026,  1366.79 ,USD,PAID\nA1150,Apr 07 2026,$624.57,GBP,Paid \nA1008,15/04/2026,  1039.44 ,usd,refunded\nA1257,19/01/2026,\
+    \  1800.16 ,usd,Paid \nA1228,19/04/2026,$900.67,usd,refunded\nA1229,15/04/2026,$726.48,USD,Paid \nA1079,05/01/2026,\"\
+    1,770.62\",usd,paid\nA1352,Apr 21 2026,\"2,393.80\",USD,refunded\nA1001,Mar 09 2026,\"1,307.98\",EUR,refunded\nA1317,Mar\
+    \ 16 2026,73.16,usd,paid\nA1001,2026-01-13,  2109.74 ,,PAID\nA1232,Jan 14 2026,  1197.79 ,EUR,paid\nA1099,13/03/2026,\"\
+    1,381.84\",eur,paid\nA1033,18/01/2026,150.94,GBP,Paid \nA1130,2026-02-25,  1090.2 ,eur,cancelled\nA1150,Jan 25 2026,$1196.96,usd,paid\n\
+    A1027,Feb 27 2026,$810.23,USD,PAID\nA1008,Apr 16 2026,$783.02,USD,paid\nA1301,18/02/2026,  213.06 ,USD,refunded\nA1258,Mar\
+    \ 10 2026,  1697.6 ,USD,cancelled\nA1369,19/01/2026,$568.83,USD,cancelled\nA1076,Mar 26 2026,$2419.68,EUR,Paid \nA1136,11/04/2026,968.56,usd,paid\n\
+    A1337,12/02/2026,$1063.20,EUR,paid\nA1300,17/02/2026,$240.40,GBP,Paid \nA1336,Mar 04 2026,72.08,eur,refunded\nA1158,Apr\
+    \ 13 2026,  293.14 ,EUR,paid\nA1184,19/03/2026,  375.89 ,,Paid \nA1213,2026-02-03,654.74,usd,paid\nA1313,01/02/2026,$323.46,USD,paid\n\
+    A1254,2026-03-22,  1259.2 ,USD,Paid \nA1211,2026-01-07,$1456.28,eur,cancelled\nA1173,Jan 27 2026,631.43,usd,PAID\nA1117,17/04/2026,\
+    \  1909.51 ,GBP,refunded\nA1377,26/03/2026,  1276.34 ,USD,Paid \nA1357,2026-04-25,$2107.86,usd,paid\nA1191,Jan 10 2026,\
+    \  2316.08 ,USD,paid\nA1264,Mar 12 2026,915.27,usd,refunded\nA1184,Apr 04 2026,$1295.88,EUR,cancelled\nA1368,Jan 07 2026,$1315.73,USD,paid\n\
+    A1346,Jan 09 2026,$924.06,GBP,refunded\nA1026,2026-02-03,$1601.44,GBP,paid\nA1179,Jan 10 2026,  2033.79 ,EUR,PAID\nA1307,2026-04-01,\
+    \  497.56 ,eur,paid\nA1274,27/03/2026,  287.22 ,GBP,refunded\nA1064,2026-04-09,401.44,EUR,cancelled\nA1349,2026-03-03,$5.46,GBP,Paid\
+    \ \nA1230,2026-04-12,$800.13,EUR,PAID\nA1206,14/03/2026,$1085.68,eur,paid\nA1286,09/01/2026,  1301.18 ,,paid\nA1327,2026-02-16,\
+    \  1079.17 ,usd,paid\nA1189,Feb 01 2026,$1636.22,GBP,cancelled\nA1236,Jan 07 2026,$1025.68,eur,PAID\nA1097,2026-03-14,\"\
+    2,222.43\",eur,paid\nA1086,05/04/2026,  699.53 ,,Paid \nA1227,Mar 02 2026,  254.38 ,,paid\nA1212,Apr 19 2026,$364.78,USD,paid\n\
+    A1194,14/02/2026,\"2,096.30\",,PAID\nA1094,Feb 26 2026,  1398.17 ,EUR,paid\nA1041,2026-02-12,  184.55 ,eur,refunded\n\
+    A1340,20/01/2026,$1280.22,EUR,PAID\nA1121,10/01/2026,$2172.84,USD,Paid \nA1198,Apr 20 2026,$88.96,USD,PAID\nA1304,2026-04-14,\
+    \  1660.41 ,USD,refunded\nA1267,14/03/2026,931.81,usd,paid\nA1354,19/03/2026,$1821.18,usd,paid\nA1079,07/01/2026,$538.23,USD,paid\n\
+    A1124,Jan 19 2026,$2098.23,,refunded\nA1116,Feb 12 2026,  697.54 ,,refunded\nA1208,Jan 21 2026,\"1,038.65\",usd,PAID\n\
+    A1202,Feb 22 2026,\"1,907.30\",usd,cancelled\nA1040,Mar 09 2026,\"2,011.50\",eur,PAID\nA1040,2026-04-06,$1429.40,,cancelled\n\
+    A1033,2026-01-14,$1825.45,eur,refunded\nA1034,Mar 05 2026,\"2,440.88\",,Paid \nA1328,04/03/2026,  10.69 ,usd,paid\nA1210,2026-03-11,$1228.39,GBP,refunded\n\
+    A1083,2026-04-17,  566.1 ,eur,cancelled\nA1075,19/02/2026,$1690.12,GBP,refunded\nA1220,19/03/2026,$712.43,USD,Paid \n\
+    A1089,Feb 28 2026,$1800.88,usd,PAID\nA1184,19/03/2026,$1954.73,usd,Paid \nA1379,Apr 15 2026,\"1,688.32\",,cancelled\n\
+    A1332,04/02/2026,153.30,eur,refunded\nA1287,2026-01-06,  1726.75 ,EUR,paid\nA1351,Mar 11 2026,  899.91 ,eur,PAID\nA1334,11/03/2026,\
+    \  639.77 ,usd,paid\nA1018,Mar 06 2026,$831.17,eur,paid\nA1094,02/01/2026,\"1,291.43\",,cancelled\nA1374,Mar 11 2026,\
+    \  1972.67 ,USD,paid\nA1066,2026-03-07,$2375.45,USD,cancelled\nA1300,2026-04-11,  409.23 ,eur,cancelled\nA1012,06/03/2026,$1917.54,USD,paid\n\
+    A1202,22/01/2026,931.18,,PAID\nA1144,Mar 18 2026,475.37,eur,paid\nA1146,Mar 03 2026,273.80,EUR,PAID\nA1258,2026-04-26,\
+    \  1634.59 ,usd,refunded\nA1190,Apr 08 2026,$783.83,eur,Paid \nA1171,2026-01-26,  1614.25 ,USD,cancelled\nA1335,09/04/2026,549.73,,cancelled\n\
+    A1360,14/01/2026,\"1,306.47\",usd,cancelled\nA1167,03/04/2026,  2356.14 ,,paid\nA1124,02/03/2026,$835.13,usd,refunded\n\
+    A1338,Mar 10 2026,$424.38,USD,Paid \nA1010,Feb 06 2026,$790.39,,cancelled\nA1173,Feb 14 2026,\"1,708.51\",usd,paid\nA1032,2026-04-22,\
+    \  2352.64 ,,Paid \nA1278,2026-04-23,183.26,,paid\nA1168,Apr 10 2026,$1463.04,EUR,Paid \nA1232,2026-01-01,\"2,457.50\"\
+    ,usd,refunded\nA1075,18/02/2026,  303.9 ,USD,PAID\nA1059,Mar 09 2026,$1326.25,eur,refunded\nA1322,28/04/2026,810.77,usd,PAID\n\
+    A1379,03/03/2026,$1844.19,usd,paid\nA1075,Apr 16 2026,\"2,183.38\",,Paid \nA1343,22/04/2026,$1103.25,EUR,paid\nA1133,2026-04-24,\"\
+    1,554.21\",GBP,paid\nA1188,2026-04-05,\"1,131.55\",USD,refunded\nA1110,2026-04-12,\"1,450.23\",EUR,Paid \nA1368,2026-03-27,$416.88,USD,Paid\
+    \ \nA1017,13/01/2026,  1092.38 ,GBP,refunded\nA1060,Feb 23 2026,  760.47 ,,Paid \nA1062,Jan 16 2026,  247.8 ,eur,Paid\
+    \ \nA1073,2026-03-20,$243.22,USD,cancelled\nA1208,Jan 21 2026,$598.68,USD,cancelled\nA1015,Jan 22 2026,\"1,550.55\",USD,Paid\
+    \ \nA1373,Jan 02 2026,\"1,480.07\",eur,refunded\nA1015,Apr 05 2026,\"1,413.26\",usd,Paid \nA1101,Mar 24 2026,  369.21\
+    \ ,EUR,paid\nA1025,2026-01-26,\"1,830.03\",EUR,PAID\nA1027,19/04/2026,$2126.92,USD,paid\nA1341,2026-04-09,  732.78 ,USD,paid\n\
+    A1265,2026-04-04,  449.01 ,EUR,Paid \nA1020,22/01/2026,$2027.09,eur,Paid \nA1289,Apr 26 2026,  149.4 ,,paid\nA1159,Mar\
+    \ 13 2026,592.03,eur,cancelled\nA1006,2026-04-20,  375.04 ,USD,PAID\nA1347,2026-01-22,\"1,983.76\",EUR,paid\nA1268,20/01/2026,\
+    \  90.32 ,usd,PAID\nA1317,Jan 25 2026,294.88,USD,paid\nA1327,24/03/2026,$2175.67,usd,paid\nA1054,2026-01-03,$352.94,,paid\n\
+    A1325,04/02/2026,$2082.71,EUR,Paid \nA1095,2026-03-27,731.16,eur,paid\nA1100,Feb 03 2026,879.41,EUR,paid\nA1333,Jan 03\
+    \ 2026,$1581.45,eur,paid\nA1288,Feb 06 2026,$216.90,USD,paid\nA1248,2026-04-20,\"1,393.43\",USD,PAID\nA1030,Jan 11 2026,\
+    \  1852.13 ,EUR,refunded\nA1209,2026-04-25,$678.07,GBP,Paid \nA1025,18/04/2026,\"1,674.11\",,paid\nA1223,2026-02-23,286.39,usd,cancelled\n\
+    A1114,2026-03-09,82.63,USD,paid\nA1117,26/01/2026,  317.59 ,eur,refunded\nA1311,Feb 27 2026,$510.32,USD,Paid \nA1113,19/01/2026,\
+    \  1183.68 ,EUR,PAID\nA1358,Mar 04 2026,  1207.87 ,GBP,cancelled\nA1220,Feb 06 2026,  1678.81 ,EUR,Paid \nA1245,Apr 14\
+    \ 2026,$2311.32,usd,paid\nA1059,Apr 23 2026,$2013.39,usd,cancelled\nA1317,Feb 28 2026,766.56,USD,cancelled\nA1261,23/02/2026,$668.18,USD,paid\n\
+    A1125,19/04/2026,  1367.01 ,USD,PAID\nA1043,2026-01-07,  1831.6 ,usd,paid\nA1361,2026-03-26,$1948.39,EUR,paid\nA1121,11/04/2026,\
+    \  2417.69 ,GBP,paid\nA1320,2026-03-21,\"1,352.50\",usd,Paid \nA1176,Jan 07 2026,$530.49,eur,cancelled\nA1242,26/04/2026,\
+    \  820.23 ,GBP,PAID\nA1082,2026-02-15,$1902.68,,Paid \nA1267,27/01/2026,  591.86 ,USD,refunded\nA1305,09/03/2026,$1835.48,,PAID\n\
+    A1317,2026-02-01,$1545.90,usd,paid\nA1312,11/02/2026,\"1,162.37\",,refunded\nA1321,Apr 28 2026,  2052.09 ,GBP,Paid \n\
+    A1370,2026-01-05,  391.02 ,EUR,refunded\nA1023,2026-02-10,$2145.04,usd,PAID\nA1125,2026-03-10,  2280.11 ,usd,Paid \nA1237,2026-02-01,$1456.67,EUR,paid\n\
+    A1124,Apr 01 2026,$2233.52,usd,cancelled\nA1377,Apr 04 2026,  2099.4 ,USD,Paid \nA1274,2026-03-13,  1638.43 ,GBP,refunded\n\
+    A1207,2026-01-14,$2394.44,usd,cancelled\nA1061,Feb 16 2026,$2216.93,EUR,Paid \nA1014,23/02/2026,  2220.28 ,,paid\nA1066,2026-03-18,$215.35,USD,Paid\
+    \ \nA1152,2026-03-18,\"1,843.90\",USD,cancelled\nA1211,21/04/2026,  2411.09 ,eur,refunded\nA1085,Mar 27 2026,  1457.78\
+    \ ,GBP,paid\nA1315,2026-02-08,\"1,471.43\",eur,Paid \nA1152,2026-01-18,$1247.84,,PAID\nA1264,13/04/2026,627.51,eur,Paid\
+    \ \nA1102,05/01/2026,345.98,EUR,paid\nA1115,2026-02-24,\"1,423.80\",EUR,refunded\nA1180,2026-02-19,$715.61,EUR,cancelled\n\
+    A1220,2026-01-18,$1870.24,usd,paid\nA1232,27/01/2026,$1192.65,eur,paid\nA1152,23/01/2026,$1692.75,USD,paid\nA1099,2026-01-04,\"\
+    2,337.48\",EUR,paid\nA1380,Apr 27 2026,  1968.32 ,EUR,paid\nA1044,2026-04-24,\"2,163.07\",usd,refunded\nA1103,Mar 19 2026,\"\
+    1,233.68\",usd,refunded\nA1273,01/03/2026,$2192.53,USD,Paid \nA1267,2026-04-03,  215.65 ,EUR,cancelled\nA1172,12/01/2026,\"\
+    1,188.25\",USD,PAID\nA1162,Feb 22 2026,$1288.62,USD,cancelled\nA1183,17/02/2026,\"2,471.10\",eur,Paid \nA1344,23/02/2026,$420.87,,PAID\n\
+    A1035,07/04/2026,  1871.92 ,usd,refunded\nA1367,Feb 08 2026,  1348.53 ,GBP,refunded\n"
+  fx.json: '{"USD": 1.0, "EUR": 1.08, "GBP": 1.27}'
+checks:
+- type: json_equals
+  path: answer.json
+  value:
+    monthly_usd:
+      2026-01: 62822.61
+      2026-02: 50603.25
+      2026-03: 58044.03
+      2026-04: 56014.79
+    rows_used: 169
+  tolerance: 0.011
+oracle:
+- tool: fs_write
+  args:
+    path: etl.py
+    content: |
+      import csv, json
+      from collections import defaultdict
+      from datetime import datetime
+
+      fx = json.load(open("fx.json"))
+
+
+      def parse_date(s):
+          for f in ("%Y-%m-%d", "%d/%m/%Y", "%b %d %Y"):
+              try:
+                  return datetime.strptime(s.strip(), f)
+              except ValueError:
+                  pass
+          raise ValueError(s)
+
+
+      seen, months, used = set(), defaultdict(float), 0
+      for r in csv.DictReader(open("orders.csv")):
+          if r["order_id"] in seen:
+              continue
+          seen.add(r["order_id"])
+          if r["status"].strip().lower() != "paid":
+              continue
+          amt = float(r["amount"].strip().replace("$", "").replace(",", ""))
+          months[parse_date(r["date"]).strftime("%Y-%m")] += amt * fx[(r["currency"].strip() or "USD").upper()]
+          used += 1
+      json.dump({"monthly_usd": {m: round(v, 2) for m, v in sorted(months.items())}, "rows_used": used},
+                open("answer.json", "w"), indent=2)
+- tool: shell_run
+  args:
+    command: python3 etl.py && cat answer.json

@@ -1,0 +1,5 @@
+# Ablation: aggressive compaction to measure how much context management costs in success rate.
+version: tight-context@1
+compact_at_tokens: 12000
+keep_last_messages: 6
+offload_chars: 3000

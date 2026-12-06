@@ -1,0 +1,67 @@
+id: fix-bug
+category: coding
+difficulty: easy
+prompt: The unit tests in test_pricing.py fail. Fix the bugs in pricing.py without changing the tests. Verify with `python3
+  -m unittest -q`.
+files:
+  pricing.py: |
+    def apply_discount(price: float, percent: float) -> float:
+        """Return the price after a percentage discount, rounded to 2 decimals. percent in [0, 100]."""
+        if percent < 0 or percent > 100:
+            raise ValueError("percent must be between 0 and 100")
+        return round(price * percent / 100, 2)
+
+
+    def bulk_total(prices: list[float], percent: float) -> float:
+        """Sum of discounted prices."""
+        total = 0
+        for i in range(1, len(prices)):
+            total += apply_discount(prices[i], percent)
+        return round(total, 2)
+  test_pricing.py: |
+    import unittest
+
+    from pricing import apply_discount, bulk_total
+
+
+    class PricingTest(unittest.TestCase):
+        def test_discount(self):
+            self.assertEqual(apply_discount(100, 20), 80.0)
+            self.assertEqual(apply_discount(19.99, 0), 19.99)
+
+        def test_bulk(self):
+            self.assertEqual(bulk_total([10, 20, 30], 10), 54.0)
+            self.assertEqual(bulk_total([], 50), 0)
+
+        def test_range(self):
+            with self.assertRaises(ValueError):
+                apply_discount(10, 120)
+
+
+    if __name__ == "__main__":
+        unittest.main()
+checks:
+- type: command
+  run: python3 -m unittest -q
+  expect_exit: 0
+- type: file_contains
+  path: test_pricing.py
+  text: bulk_total([10, 20, 30], 10), 54.0
+oracle:
+- tool: fs_edit
+  args:
+    path: pricing.py
+    old_string: return round(price * percent / 100, 2)
+    new_string: return round(price * (100 - percent) / 100, 2)
+- tool: fs_edit
+  args:
+    path: pricing.py
+    old_string: |-
+      for i in range(1, len(prices)):
+              total += apply_discount(prices[i], percent)
+    new_string: |-
+      for p in prices:
+              total += apply_discount(p, percent)
+- tool: shell_run
+  args:
+    command: python3 -m unittest -q

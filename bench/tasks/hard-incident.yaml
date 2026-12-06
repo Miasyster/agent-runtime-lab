@@ -1,0 +1,2160 @@
+id: hard-incident
+category: ops
+difficulty: hard
+prompt: 'We had an outage on 2026-03-04 around 10:02 UTC: /api/orders returned 502s. Logs of all services are in logs/. Find
+  the ROOT CAUSE service (not the services that merely propagated the failure) and the timestamp of its FIRST ERROR line.
+  Write incident.md with sections ''Root cause'' and ''Timeline'', and open exactly one ticket whose title names the root-cause
+  service.'
+files:
+  logs/gateway.log: |
+    2026-03-04T10:00:00Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:00:02Z INFO gateway GET /api/orders 200 30ms
+    2026-03-04T10:00:03Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:00:04Z INFO gateway GET /api/orders 200 44ms
+    2026-03-04T10:00:06Z INFO gateway GET /api/orders 200 40ms
+    2026-03-04T10:00:07Z INFO gateway GET /api/orders 200 80ms
+    2026-03-04T10:00:08Z INFO gateway GET /api/orders 200 79ms
+    2026-03-04T10:00:09Z INFO gateway GET /api/orders 200 39ms
+    2026-03-04T10:00:10Z INFO gateway GET /api/orders 200 65ms
+    2026-03-04T10:00:11Z INFO gateway GET /api/orders 200 74ms
+    2026-03-04T10:00:12Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:00:14Z INFO gateway GET /api/orders 200 26ms
+    2026-03-04T10:00:15Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:00:17Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:00:18Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:00:19Z INFO gateway GET /api/orders 200 58ms
+    2026-03-04T10:00:20Z INFO gateway GET /api/orders 200 78ms
+    2026-03-04T10:00:21Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:00:22Z INFO gateway GET /api/orders 200 23ms
+    2026-03-04T10:00:23Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:00:24Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:00:26Z INFO gateway GET /api/orders 200 52ms
+    2026-03-04T10:00:27Z INFO gateway GET /api/orders 200 43ms
+    2026-03-04T10:00:28Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:00:29Z INFO gateway GET /api/orders 200 74ms
+    2026-03-04T10:00:30Z INFO gateway GET /api/orders 200 38ms
+    2026-03-04T10:00:31Z INFO gateway GET /api/orders 200 61ms
+    2026-03-04T10:00:32Z INFO gateway GET /api/orders 200 43ms
+    2026-03-04T10:00:33Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:00:34Z INFO gateway GET /api/orders 200 59ms
+    2026-03-04T10:00:35Z INFO gateway GET /api/orders 200 59ms
+    2026-03-04T10:00:37Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:00:38Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:00:39Z INFO gateway GET /api/orders 200 42ms
+    2026-03-04T10:00:40Z INFO gateway GET /api/orders 200 42ms
+    2026-03-04T10:00:41Z INFO gateway GET /api/orders 200 55ms
+    2026-03-04T10:00:42Z INFO gateway GET /api/orders 200 52ms
+    2026-03-04T10:00:43Z INFO gateway GET /api/orders 200 56ms
+    2026-03-04T10:00:44Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:00:45Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:00:46Z INFO gateway GET /api/orders 200 60ms
+    2026-03-04T10:00:50Z INFO gateway GET /api/orders 200 21ms
+    2026-03-04T10:00:51Z INFO gateway GET /api/orders 200 28ms
+    2026-03-04T10:00:54Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:00:55Z INFO gateway GET /api/orders 200 59ms
+    2026-03-04T10:00:56Z INFO gateway GET /api/orders 200 28ms
+    2026-03-04T10:00:57Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:00:58Z INFO gateway GET /api/orders 200 60ms
+    2026-03-04T10:00:59Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:01:00Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:01:01Z INFO gateway GET /api/orders 200 39ms
+    2026-03-04T10:01:03Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:01:04Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:01:05Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:01:06Z INFO gateway GET /api/orders 200 28ms
+    2026-03-04T10:01:07Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:01:08Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:01:09Z INFO gateway GET /api/orders 200 59ms
+    2026-03-04T10:01:10Z INFO gateway GET /api/orders 200 78ms
+    2026-03-04T10:01:11Z INFO gateway GET /api/orders 200 59ms
+    2026-03-04T10:01:12Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:01:13Z INFO gateway GET /api/orders 200 44ms
+    2026-03-04T10:01:14Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:01:15Z INFO gateway GET /api/orders 200 40ms
+    2026-03-04T10:01:18Z INFO gateway GET /api/orders 200 79ms
+    2026-03-04T10:01:19Z INFO gateway GET /api/orders 200 61ms
+    2026-03-04T10:01:20Z INFO gateway GET /api/orders 200 57ms
+    2026-03-04T10:01:21Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:01:22Z INFO gateway GET /api/orders 200 42ms
+    2026-03-04T10:01:23Z INFO gateway GET /api/orders 200 29ms
+    2026-03-04T10:01:24Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:01:25Z INFO gateway GET /api/orders 200 77ms
+    2026-03-04T10:01:26Z INFO gateway GET /api/orders 200 74ms
+    2026-03-04T10:01:27Z INFO gateway GET /api/orders 200 30ms
+    2026-03-04T10:01:28Z INFO gateway GET /api/orders 200 65ms
+    2026-03-04T10:01:30Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:01:31Z INFO gateway GET /api/orders 200 22ms
+    2026-03-04T10:01:32Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:01:33Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:01:34Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:01:36Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:01:38Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:01:39Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:01:40Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:01:41Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:01:43Z INFO gateway GET /api/orders 200 70ms
+    2026-03-04T10:01:44Z INFO gateway GET /api/orders 200 44ms
+    2026-03-04T10:01:45Z INFO gateway GET /api/orders 200 68ms
+    2026-03-04T10:01:46Z INFO gateway GET /api/orders 200 21ms
+    2026-03-04T10:01:47Z INFO gateway GET /api/orders 200 44ms
+    2026-03-04T10:01:48Z INFO gateway GET /api/orders 200 40ms
+    2026-03-04T10:01:49Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:01:50Z INFO gateway GET /api/orders 200 80ms
+    2026-03-04T10:01:51Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:01:52Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:01:53Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:01:54Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:01:55Z INFO gateway GET /api/orders 200 51ms
+    2026-03-04T10:01:57Z INFO gateway GET /api/orders 200 72ms
+    2026-03-04T10:01:58Z INFO gateway GET /api/orders 200 43ms
+    2026-03-04T10:02:00Z INFO gateway GET /api/orders 200 51ms
+    2026-03-04T10:02:02Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:02:03Z INFO gateway GET /api/orders 200 21ms
+    2026-03-04T10:02:04Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:02:05Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:02:06Z INFO gateway GET /api/orders 200 38ms
+    2026-03-04T10:02:07Z INFO gateway GET /api/orders 200 80ms
+    2026-03-04T10:02:08Z INFO gateway GET /api/orders 200 22ms
+    2026-03-04T10:02:09Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:02:10Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:02:12Z INFO gateway GET /api/orders 200 61ms
+    2026-03-04T10:02:13Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:02:14Z INFO gateway GET /api/orders 200 33ms
+    2026-03-04T10:02:16Z INFO gateway GET /api/orders 200 56ms
+    2026-03-04T10:02:17Z INFO gateway GET /api/orders 200 34ms
+    2026-03-04T10:02:18Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:02:19Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:02:20Z INFO gateway GET /api/orders 200 58ms
+    2026-03-04T10:02:21Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:02:23Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:02:24Z INFO gateway GET /api/orders 200 56ms
+    2026-03-04T10:02:25Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:25Z INFO gateway GET /api/orders 200 65ms
+    2026-03-04T10:02:26Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:26Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:02:27Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:27Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:02:28Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:28Z INFO gateway GET /api/orders 200 80ms
+    2026-03-04T10:02:29Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:29Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:02:30Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:30Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:02:31Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:31Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:02:32Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:32Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:02:33Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:33Z INFO gateway GET /api/orders 200 23ms
+    2026-03-04T10:02:34Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:34Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:02:35Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:36Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:36Z INFO gateway GET /api/orders 200 71ms
+    2026-03-04T10:02:37Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:37Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:02:38Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:38Z INFO gateway GET /api/orders 200 37ms
+    2026-03-04T10:02:39Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:39Z INFO gateway GET /api/orders 200 30ms
+    2026-03-04T10:02:40Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:41Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:41Z INFO gateway GET /api/orders 200 69ms
+    2026-03-04T10:02:42Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:42Z INFO gateway GET /api/orders 200 77ms
+    2026-03-04T10:02:43Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:43Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:02:44Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:44Z INFO gateway GET /api/orders 200 37ms
+    2026-03-04T10:02:45Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:45Z INFO gateway GET /api/orders 200 24ms
+    2026-03-04T10:02:46Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:46Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:02:47Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:47Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:02:48Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:48Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:02:49Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:49Z INFO gateway GET /api/orders 200 29ms
+    2026-03-04T10:02:50Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:50Z INFO gateway GET /api/orders 200 45ms
+    2026-03-04T10:02:51Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:51Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:02:52Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:52Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:02:53Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:53Z INFO gateway GET /api/orders 200 65ms
+    2026-03-04T10:02:54Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:54Z INFO gateway GET /api/orders 200 22ms
+    2026-03-04T10:02:55Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:55Z INFO gateway GET /api/orders 200 48ms
+    2026-03-04T10:02:56Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:56Z INFO gateway GET /api/orders 200 79ms
+    2026-03-04T10:02:57Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:57Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:02:58Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:58Z INFO gateway GET /api/orders 200 52ms
+    2026-03-04T10:02:59Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:02:59Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:03:00Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:00Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:03:01Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:01Z INFO gateway GET /api/orders 200 29ms
+    2026-03-04T10:03:02Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:02Z INFO gateway GET /api/orders 200 70ms
+    2026-03-04T10:03:03Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:04Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:05Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:05Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:03:06Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:06Z INFO gateway GET /api/orders 200 48ms
+    2026-03-04T10:03:07Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:07Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:03:08Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:08Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:03:09Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:09Z INFO gateway GET /api/orders 200 45ms
+    2026-03-04T10:03:10Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:10Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:03:11Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:11Z INFO gateway GET /api/orders 200 80ms
+    2026-03-04T10:03:12Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:12Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:03:13Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:13Z INFO gateway GET /api/orders 200 51ms
+    2026-03-04T10:03:14Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:15Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:16Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:16Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:03:17Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:17Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:03:18Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:18Z INFO gateway GET /api/orders 200 69ms
+    2026-03-04T10:03:19Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:19Z INFO gateway GET /api/orders 200 69ms
+    2026-03-04T10:03:20Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:20Z INFO gateway GET /api/orders 200 74ms
+    2026-03-04T10:03:21Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:22Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:22Z INFO gateway GET /api/orders 200 77ms
+    2026-03-04T10:03:23Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:23Z INFO gateway GET /api/orders 200 46ms
+    2026-03-04T10:03:24Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:24Z INFO gateway GET /api/orders 200 40ms
+    2026-03-04T10:03:25Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:25Z INFO gateway GET /api/orders 200 69ms
+    2026-03-04T10:03:26Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:27Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:27Z INFO gateway GET /api/orders 200 72ms
+    2026-03-04T10:03:28Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:28Z INFO gateway GET /api/orders 200 62ms
+    2026-03-04T10:03:29Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:29Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:03:30Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:31Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:31Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:03:32Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:32Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:03:33Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:33Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:03:34Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:34Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:03:35Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:35Z INFO gateway GET /api/orders 200 60ms
+    2026-03-04T10:03:36Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:36Z INFO gateway GET /api/orders 200 21ms
+    2026-03-04T10:03:37Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:37Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:03:38Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:38Z INFO gateway GET /api/orders 200 46ms
+    2026-03-04T10:03:39Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:39Z INFO gateway GET /api/orders 200 68ms
+    2026-03-04T10:03:40Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:41Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:41Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:03:42Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:42Z INFO gateway GET /api/orders 200 70ms
+    2026-03-04T10:03:43Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:43Z INFO gateway GET /api/orders 200 69ms
+    2026-03-04T10:03:44Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:44Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:03:45Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:45Z INFO gateway GET /api/orders 200 61ms
+    2026-03-04T10:03:46Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:46Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:03:47Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:47Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:03:48Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:48Z INFO gateway GET /api/orders 200 71ms
+    2026-03-04T10:03:49Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:49Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:03:50Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:50Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:03:51Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:51Z INFO gateway GET /api/orders 200 24ms
+    2026-03-04T10:03:52Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:52Z INFO gateway GET /api/orders 200 59ms
+    2026-03-04T10:03:53Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:53Z INFO gateway GET /api/orders 200 61ms
+    2026-03-04T10:03:54Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:54Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:03:55Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:55Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:03:56Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:56Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:03:57Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:57Z INFO gateway GET /api/orders 200 48ms
+    2026-03-04T10:03:58Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:03:58Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:03:59Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:00Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:00Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:04:01Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:01Z INFO gateway GET /api/orders 200 57ms
+    2026-03-04T10:04:02Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:02Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:04:03Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:03Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:04:04Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:04Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:04:05Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:05Z INFO gateway GET /api/orders 200 79ms
+    2026-03-04T10:04:06Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:07Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:07Z INFO gateway GET /api/orders 200 78ms
+    2026-03-04T10:04:08Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:08Z INFO gateway GET /api/orders 200 72ms
+    2026-03-04T10:04:09Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:09Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:04:10Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:10Z INFO gateway GET /api/orders 200 46ms
+    2026-03-04T10:04:11Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:11Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:04:12Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:12Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:04:13Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:13Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:04:14Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:14Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:04:15Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:15Z INFO gateway GET /api/orders 200 24ms
+    2026-03-04T10:04:16Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:17Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:17Z INFO gateway GET /api/orders 200 40ms
+    2026-03-04T10:04:18Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:18Z INFO gateway GET /api/orders 200 34ms
+    2026-03-04T10:04:19Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:19Z INFO gateway GET /api/orders 200 52ms
+    2026-03-04T10:04:20Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:20Z INFO gateway GET /api/orders 200 62ms
+    2026-03-04T10:04:21Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:21Z INFO gateway GET /api/orders 200 48ms
+    2026-03-04T10:04:22Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:22Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:04:23Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:23Z INFO gateway GET /api/orders 200 68ms
+    2026-03-04T10:04:24Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:24Z INFO gateway GET /api/orders 200 62ms
+    2026-03-04T10:04:25Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:25Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:04:26Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:26Z INFO gateway GET /api/orders 200 49ms
+    2026-03-04T10:04:27Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:27Z INFO gateway GET /api/orders 200 48ms
+    2026-03-04T10:04:28Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:28Z INFO gateway GET /api/orders 200 45ms
+    2026-03-04T10:04:29Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:29Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:04:30Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:30Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:04:31Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:31Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:04:32Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:32Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:04:33Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:33Z INFO gateway GET /api/orders 200 39ms
+    2026-03-04T10:04:34Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:35Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:36Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:36Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:04:37Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:37Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:04:38Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:39Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:39Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:04:40Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:40Z INFO gateway GET /api/orders 200 34ms
+    2026-03-04T10:04:41Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:42Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:42Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:04:43Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:43Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:04:44Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:44Z INFO gateway GET /api/orders 200 57ms
+    2026-03-04T10:04:45Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:45Z INFO gateway GET /api/orders 200 33ms
+    2026-03-04T10:04:46Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:46Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:04:47Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:47Z INFO gateway GET /api/orders 200 33ms
+    2026-03-04T10:04:48Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:48Z INFO gateway GET /api/orders 200 33ms
+    2026-03-04T10:04:49Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:49Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:04:50Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:50Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:04:51Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:52Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:52Z INFO gateway GET /api/orders 200 39ms
+    2026-03-04T10:04:53Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:53Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:04:54Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:54Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:04:55Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:55Z INFO gateway GET /api/orders 200 37ms
+    2026-03-04T10:04:56Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:56Z INFO gateway GET /api/orders 200 21ms
+    2026-03-04T10:04:57Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:57Z INFO gateway GET /api/orders 200 71ms
+    2026-03-04T10:04:58Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:58Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:04:59Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:04:59Z INFO gateway GET /api/orders 200 69ms
+    2026-03-04T10:05:00Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:00Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:05:01Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:01Z INFO gateway GET /api/orders 200 65ms
+    2026-03-04T10:05:02Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:02Z INFO gateway GET /api/orders 200 38ms
+    2026-03-04T10:05:03Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:03Z INFO gateway GET /api/orders 200 68ms
+    2026-03-04T10:05:04Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:04Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:05:05Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:05Z INFO gateway GET /api/orders 200 48ms
+    2026-03-04T10:05:06Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:06Z INFO gateway GET /api/orders 200 29ms
+    2026-03-04T10:05:07Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:08Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:08Z INFO gateway GET /api/orders 200 78ms
+    2026-03-04T10:05:09Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:09Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:05:10Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:10Z INFO gateway GET /api/orders 200 34ms
+    2026-03-04T10:05:11Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:11Z INFO gateway GET /api/orders 200 55ms
+    2026-03-04T10:05:12Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:12Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:05:13Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:13Z INFO gateway GET /api/orders 200 77ms
+    2026-03-04T10:05:14Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:14Z INFO gateway GET /api/orders 200 40ms
+    2026-03-04T10:05:15Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:16Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:16Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:05:17Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:17Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:05:18Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:18Z INFO gateway GET /api/orders 200 40ms
+    2026-03-04T10:05:19Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:19Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:05:20Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:20Z INFO gateway GET /api/orders 200 39ms
+    2026-03-04T10:05:21Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:21Z INFO gateway GET /api/orders 200 39ms
+    2026-03-04T10:05:22Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:22Z INFO gateway GET /api/orders 200 39ms
+    2026-03-04T10:05:23Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:23Z INFO gateway GET /api/orders 200 24ms
+    2026-03-04T10:05:24Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:24Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:05:25Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:25Z INFO gateway GET /api/orders 200 29ms
+    2026-03-04T10:05:26Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:26Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:05:27Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:27Z INFO gateway GET /api/orders 200 34ms
+    2026-03-04T10:05:28Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:28Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:05:29Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:29Z INFO gateway GET /api/orders 200 62ms
+    2026-03-04T10:05:30Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:30Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:05:31Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:31Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:05:32Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:33Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:33Z INFO gateway GET /api/orders 200 48ms
+    2026-03-04T10:05:34Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:34Z INFO gateway GET /api/orders 200 39ms
+    2026-03-04T10:05:35Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:36Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:36Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:05:37Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:37Z INFO gateway GET /api/orders 200 46ms
+    2026-03-04T10:05:38Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:38Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:05:39Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:39Z INFO gateway GET /api/orders 200 26ms
+    2026-03-04T10:05:40Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:40Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:05:41Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:41Z INFO gateway GET /api/orders 200 22ms
+    2026-03-04T10:05:42Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:42Z INFO gateway GET /api/orders 200 37ms
+    2026-03-04T10:05:43Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:43Z INFO gateway GET /api/orders 200 77ms
+    2026-03-04T10:05:44Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:45Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:45Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:05:46Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:46Z INFO gateway GET /api/orders 200 79ms
+    2026-03-04T10:05:47Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:47Z INFO gateway GET /api/orders 200 58ms
+    2026-03-04T10:05:48Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:48Z INFO gateway GET /api/orders 200 56ms
+    2026-03-04T10:05:49Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:49Z INFO gateway GET /api/orders 200 55ms
+    2026-03-04T10:05:50Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:50Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:05:51Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:51Z INFO gateway GET /api/orders 200 45ms
+    2026-03-04T10:05:52Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:52Z INFO gateway GET /api/orders 200 49ms
+    2026-03-04T10:05:53Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:53Z INFO gateway GET /api/orders 200 55ms
+    2026-03-04T10:05:54Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:54Z INFO gateway GET /api/orders 200 58ms
+    2026-03-04T10:05:55Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:56Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:56Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:05:57Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:57Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:05:58Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:58Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:05:59Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:05:59Z INFO gateway GET /api/orders 200 48ms
+    2026-03-04T10:06:00Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:00Z INFO gateway GET /api/orders 200 26ms
+    2026-03-04T10:06:01Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:02Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:02Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:06:03Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:03Z INFO gateway GET /api/orders 200 74ms
+    2026-03-04T10:06:04Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:04Z INFO gateway GET /api/orders 200 44ms
+    2026-03-04T10:06:05Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:05Z INFO gateway GET /api/orders 200 49ms
+    2026-03-04T10:06:06Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:06Z INFO gateway GET /api/orders 200 42ms
+    2026-03-04T10:06:07Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:07Z INFO gateway GET /api/orders 200 80ms
+    2026-03-04T10:06:08Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:08Z INFO gateway GET /api/orders 200 71ms
+    2026-03-04T10:06:09Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:09Z INFO gateway GET /api/orders 200 77ms
+    2026-03-04T10:06:10Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:10Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:06:11Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:11Z INFO gateway GET /api/orders 200 78ms
+    2026-03-04T10:06:12Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:12Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:06:13Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:13Z INFO gateway GET /api/orders 200 71ms
+    2026-03-04T10:06:14Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:14Z INFO gateway GET /api/orders 200 20ms
+    2026-03-04T10:06:15Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:15Z INFO gateway GET /api/orders 200 51ms
+    2026-03-04T10:06:16Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:16Z INFO gateway GET /api/orders 200 57ms
+    2026-03-04T10:06:17Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:17Z INFO gateway GET /api/orders 200 26ms
+    2026-03-04T10:06:18Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:18Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:06:19Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:19Z INFO gateway GET /api/orders 200 44ms
+    2026-03-04T10:06:20Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:20Z INFO gateway GET /api/orders 200 37ms
+    2026-03-04T10:06:21Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:22Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:22Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:06:23Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:23Z INFO gateway GET /api/orders 200 21ms
+    2026-03-04T10:06:24Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:24Z INFO gateway GET /api/orders 200 78ms
+    2026-03-04T10:06:25Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:25Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:06:26Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:26Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:06:27Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:27Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:06:28Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:28Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:06:29Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:29Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:06:30Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:31Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:31Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:06:32Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:32Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:06:33Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:33Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:06:34Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:34Z INFO gateway GET /api/orders 200 52ms
+    2026-03-04T10:06:35Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:35Z INFO gateway GET /api/orders 200 49ms
+    2026-03-04T10:06:36Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:36Z INFO gateway GET /api/orders 200 62ms
+    2026-03-04T10:06:37Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:37Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:06:38Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:38Z INFO gateway GET /api/orders 200 55ms
+    2026-03-04T10:06:39Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:39Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:06:40Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:40Z INFO gateway GET /api/orders 200 58ms
+    2026-03-04T10:06:41Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:41Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:06:42Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:43Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:43Z INFO gateway GET /api/orders 200 37ms
+    2026-03-04T10:06:44Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:44Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:06:45Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:45Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:06:46Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:46Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:06:47Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:47Z INFO gateway GET /api/orders 200 48ms
+    2026-03-04T10:06:48Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:48Z INFO gateway GET /api/orders 200 60ms
+    2026-03-04T10:06:49Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:49Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:06:50Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:50Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:06:51Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:51Z INFO gateway GET /api/orders 200 51ms
+    2026-03-04T10:06:52Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:52Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:06:53Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:53Z INFO gateway GET /api/orders 200 79ms
+    2026-03-04T10:06:54Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:55Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:55Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:06:56Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:57Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:58Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:58Z INFO gateway GET /api/orders 200 29ms
+    2026-03-04T10:06:59Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:06:59Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:07:00Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:00Z INFO gateway GET /api/orders 200 68ms
+    2026-03-04T10:07:01Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:01Z INFO gateway GET /api/orders 200 24ms
+    2026-03-04T10:07:02Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:03Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:03Z INFO gateway GET /api/orders 200 57ms
+    2026-03-04T10:07:04Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:04Z INFO gateway GET /api/orders 200 55ms
+    2026-03-04T10:07:05Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:05Z INFO gateway GET /api/orders 200 71ms
+    2026-03-04T10:07:06Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:07Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:07Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:07:08Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:08Z INFO gateway GET /api/orders 200 43ms
+    2026-03-04T10:07:09Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:09Z INFO gateway GET /api/orders 200 44ms
+    2026-03-04T10:07:10Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:10Z INFO gateway GET /api/orders 200 28ms
+    2026-03-04T10:07:11Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:11Z INFO gateway GET /api/orders 200 74ms
+    2026-03-04T10:07:12Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:12Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:07:13Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:13Z INFO gateway GET /api/orders 200 62ms
+    2026-03-04T10:07:14Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:14Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:07:15Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:16Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:16Z INFO gateway GET /api/orders 200 30ms
+    2026-03-04T10:07:17Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:17Z INFO gateway GET /api/orders 200 57ms
+    2026-03-04T10:07:18Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:18Z INFO gateway GET /api/orders 200 57ms
+    2026-03-04T10:07:19Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:19Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:07:20Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:20Z INFO gateway GET /api/orders 200 29ms
+    2026-03-04T10:07:21Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:21Z INFO gateway GET /api/orders 200 55ms
+    2026-03-04T10:07:22Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:22Z INFO gateway GET /api/orders 200 74ms
+    2026-03-04T10:07:23Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:23Z INFO gateway GET /api/orders 200 56ms
+    2026-03-04T10:07:24Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:24Z INFO gateway GET /api/orders 200 58ms
+    2026-03-04T10:07:25Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:26Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:26Z INFO gateway GET /api/orders 200 29ms
+    2026-03-04T10:07:27Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:27Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:07:28Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:28Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:07:29Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:29Z INFO gateway GET /api/orders 200 37ms
+    2026-03-04T10:07:30Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:30Z INFO gateway GET /api/orders 200 70ms
+    2026-03-04T10:07:31Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:31Z INFO gateway GET /api/orders 200 37ms
+    2026-03-04T10:07:32Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:32Z INFO gateway GET /api/orders 200 45ms
+    2026-03-04T10:07:33Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:33Z INFO gateway GET /api/orders 200 45ms
+    2026-03-04T10:07:34Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:34Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:07:35Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:35Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:07:36Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:36Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:07:37Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:37Z INFO gateway GET /api/orders 200 72ms
+    2026-03-04T10:07:38Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:38Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:07:39Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:39Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:07:40Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:41Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:41Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:07:42Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:42Z INFO gateway GET /api/orders 200 46ms
+    2026-03-04T10:07:43Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:43Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:07:44Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:44Z INFO gateway GET /api/orders 200 79ms
+    2026-03-04T10:07:45Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:45Z INFO gateway GET /api/orders 200 42ms
+    2026-03-04T10:07:46Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:46Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:07:47Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:48Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:48Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:07:49Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:49Z INFO gateway GET /api/orders 200 32ms
+    2026-03-04T10:07:50Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:50Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:07:51Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:51Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:07:52Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:52Z INFO gateway GET /api/orders 200 60ms
+    2026-03-04T10:07:53Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:53Z INFO gateway GET /api/orders 200 22ms
+    2026-03-04T10:07:54Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:54Z INFO gateway GET /api/orders 200 26ms
+    2026-03-04T10:07:55Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:55Z INFO gateway GET /api/orders 200 28ms
+    2026-03-04T10:07:56Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:57Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:57Z INFO gateway GET /api/orders 200 55ms
+    2026-03-04T10:07:58Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:58Z INFO gateway GET /api/orders 200 46ms
+    2026-03-04T10:07:59Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:07:59Z INFO gateway GET /api/orders 200 79ms
+    2026-03-04T10:08:00Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:00Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:08:01Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:01Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:08:02Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:02Z INFO gateway GET /api/orders 200 60ms
+    2026-03-04T10:08:03Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:03Z INFO gateway GET /api/orders 200 49ms
+    2026-03-04T10:08:04Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:04Z INFO gateway GET /api/orders 200 69ms
+    2026-03-04T10:08:05Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:05Z INFO gateway GET /api/orders 200 78ms
+    2026-03-04T10:08:06Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:07Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:07Z INFO gateway GET /api/orders 200 74ms
+    2026-03-04T10:08:08Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:08Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:08:09Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:09Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:08:10Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:10Z INFO gateway GET /api/orders 200 69ms
+    2026-03-04T10:08:11Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:11Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:08:12Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:12Z INFO gateway GET /api/orders 200 76ms
+    2026-03-04T10:08:13Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:13Z INFO gateway GET /api/orders 200 21ms
+    2026-03-04T10:08:14Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:14Z INFO gateway GET /api/orders 200 65ms
+    2026-03-04T10:08:15Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:15Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:08:16Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:16Z INFO gateway GET /api/orders 200 26ms
+    2026-03-04T10:08:17Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:17Z INFO gateway GET /api/orders 200 68ms
+    2026-03-04T10:08:18Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:18Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:08:19Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:19Z INFO gateway GET /api/orders 200 24ms
+    2026-03-04T10:08:20Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:20Z INFO gateway GET /api/orders 200 52ms
+    2026-03-04T10:08:21Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:21Z INFO gateway GET /api/orders 200 26ms
+    2026-03-04T10:08:22Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:22Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:08:23Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:23Z INFO gateway GET /api/orders 200 43ms
+    2026-03-04T10:08:24Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:24Z INFO gateway GET /api/orders 200 33ms
+    2026-03-04T10:08:25Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:25Z INFO gateway GET /api/orders 200 70ms
+    2026-03-04T10:08:26Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:26Z INFO gateway GET /api/orders 200 65ms
+    2026-03-04T10:08:27Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:28Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:28Z INFO gateway GET /api/orders 200 31ms
+    2026-03-04T10:08:29Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:29Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:08:30Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:30Z INFO gateway GET /api/orders 200 77ms
+    2026-03-04T10:08:31Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:31Z INFO gateway GET /api/orders 200 54ms
+    2026-03-04T10:08:32Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:32Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:08:33Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:33Z INFO gateway GET /api/orders 200 46ms
+    2026-03-04T10:08:34Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:34Z INFO gateway GET /api/orders 200 73ms
+    2026-03-04T10:08:35Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:35Z INFO gateway GET /api/orders 200 53ms
+    2026-03-04T10:08:36Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:36Z INFO gateway GET /api/orders 200 64ms
+    2026-03-04T10:08:37Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:37Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:08:38Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:38Z INFO gateway GET /api/orders 200 35ms
+    2026-03-04T10:08:39Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:40Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:40Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:08:41Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:41Z INFO gateway GET /api/orders 200 56ms
+    2026-03-04T10:08:42Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:43Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:43Z INFO gateway GET /api/orders 200 57ms
+    2026-03-04T10:08:44Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:44Z INFO gateway GET /api/orders 200 34ms
+    2026-03-04T10:08:45Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:45Z INFO gateway GET /api/orders 200 23ms
+    2026-03-04T10:08:46Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:46Z INFO gateway GET /api/orders 200 34ms
+    2026-03-04T10:08:47Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:48Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:49Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:49Z INFO gateway GET /api/orders 200 61ms
+    2026-03-04T10:08:50Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:50Z INFO gateway GET /api/orders 200 55ms
+    2026-03-04T10:08:51Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:52Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:52Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:08:53Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:53Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:08:54Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:54Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:08:55Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:56Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:56Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:08:57Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:57Z INFO gateway GET /api/orders 200 24ms
+    2026-03-04T10:08:58Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:58Z INFO gateway GET /api/orders 200 72ms
+    2026-03-04T10:08:59Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:08:59Z INFO gateway GET /api/orders 200 33ms
+    2026-03-04T10:09:00Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:00Z INFO gateway GET /api/orders 200 45ms
+    2026-03-04T10:09:01Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:01Z INFO gateway GET /api/orders 200 25ms
+    2026-03-04T10:09:02Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:02Z INFO gateway GET /api/orders 200 59ms
+    2026-03-04T10:09:03Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:03Z INFO gateway GET /api/orders 200 68ms
+    2026-03-04T10:09:04Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:04Z INFO gateway GET /api/orders 200 57ms
+    2026-03-04T10:09:05Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:05Z INFO gateway GET /api/orders 200 72ms
+    2026-03-04T10:09:06Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:06Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:09:07Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:07Z INFO gateway GET /api/orders 200 21ms
+    2026-03-04T10:09:08Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:08Z INFO gateway GET /api/orders 200 77ms
+    2026-03-04T10:09:09Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:10Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:10Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:09:11Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:11Z INFO gateway GET /api/orders 200 75ms
+    2026-03-04T10:09:12Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:12Z INFO gateway GET /api/orders 200 21ms
+    2026-03-04T10:09:13Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:13Z INFO gateway GET /api/orders 200 62ms
+    2026-03-04T10:09:14Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:14Z INFO gateway GET /api/orders 200 24ms
+    2026-03-04T10:09:15Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:16Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:16Z INFO gateway GET /api/orders 200 60ms
+    2026-03-04T10:09:17Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:17Z INFO gateway GET /api/orders 200 49ms
+    2026-03-04T10:09:18Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:18Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:09:19Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:20Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:20Z INFO gateway GET /api/orders 200 62ms
+    2026-03-04T10:09:21Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:21Z INFO gateway GET /api/orders 200 65ms
+    2026-03-04T10:09:22Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:23Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:23Z INFO gateway GET /api/orders 200 22ms
+    2026-03-04T10:09:24Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:24Z INFO gateway GET /api/orders 200 42ms
+    2026-03-04T10:09:25Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:25Z INFO gateway GET /api/orders 200 70ms
+    2026-03-04T10:09:26Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:26Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:09:27Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:27Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:09:28Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:28Z INFO gateway GET /api/orders 200 72ms
+    2026-03-04T10:09:29Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:29Z INFO gateway GET /api/orders 200 42ms
+    2026-03-04T10:09:30Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:30Z INFO gateway GET /api/orders 200 42ms
+    2026-03-04T10:09:31Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:31Z INFO gateway GET /api/orders 200 41ms
+    2026-03-04T10:09:32Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:32Z INFO gateway GET /api/orders 200 30ms
+    2026-03-04T10:09:33Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:33Z INFO gateway GET /api/orders 200 42ms
+    2026-03-04T10:09:34Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:34Z INFO gateway GET /api/orders 200 60ms
+    2026-03-04T10:09:35Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:36Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:36Z INFO gateway GET /api/orders 200 44ms
+    2026-03-04T10:09:37Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:37Z INFO gateway GET /api/orders 200 49ms
+    2026-03-04T10:09:38Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:38Z INFO gateway GET /api/orders 200 70ms
+    2026-03-04T10:09:39Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:39Z INFO gateway GET /api/orders 200 37ms
+    2026-03-04T10:09:40Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:40Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:09:41Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:41Z INFO gateway GET /api/orders 200 58ms
+    2026-03-04T10:09:42Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:42Z INFO gateway GET /api/orders 200 65ms
+    2026-03-04T10:09:43Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:43Z INFO gateway GET /api/orders 200 63ms
+    2026-03-04T10:09:44Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:44Z INFO gateway GET /api/orders 200 27ms
+    2026-03-04T10:09:45Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:45Z INFO gateway GET /api/orders 200 66ms
+    2026-03-04T10:09:46Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:46Z INFO gateway GET /api/orders 200 36ms
+    2026-03-04T10:09:47Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:47Z INFO gateway GET /api/orders 200 33ms
+    2026-03-04T10:09:48Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:48Z INFO gateway GET /api/orders 200 30ms
+    2026-03-04T10:09:49Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:49Z INFO gateway GET /api/orders 200 47ms
+    2026-03-04T10:09:50Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:50Z INFO gateway GET /api/orders 200 50ms
+    2026-03-04T10:09:51Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:52Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:52Z INFO gateway GET /api/orders 200 77ms
+    2026-03-04T10:09:53Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:53Z INFO gateway GET /api/orders 200 44ms
+    2026-03-04T10:09:54Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:54Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:09:55Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:55Z INFO gateway GET /api/orders 200 28ms
+    2026-03-04T10:09:56Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:56Z INFO gateway GET /api/orders 200 43ms
+    2026-03-04T10:09:57Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:57Z INFO gateway GET /api/orders 200 67ms
+    2026-03-04T10:09:58Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:58Z INFO gateway GET /api/orders 200 45ms
+    2026-03-04T10:09:59Z ERROR gateway GET /api/orders 502 bad gateway (orders-svc)
+    2026-03-04T10:09:59Z INFO gateway GET /api/orders 200 60ms
+  logs/orders.log: |
+    2026-03-04T10:00:00Z INFO orders-svc order processed id=90499
+    2026-03-04T10:00:01Z INFO orders-svc order processed id=61031
+    2026-03-04T10:00:02Z INFO orders-svc order processed id=61482
+    2026-03-04T10:00:03Z INFO orders-svc order processed id=28408
+    2026-03-04T10:00:04Z INFO orders-svc order processed id=9429
+    2026-03-04T10:00:05Z INFO orders-svc order processed id=28244
+    2026-03-04T10:00:08Z INFO orders-svc order processed id=8538
+    2026-03-04T10:00:09Z INFO orders-svc order processed id=40117
+    2026-03-04T10:00:10Z INFO orders-svc order processed id=33579
+    2026-03-04T10:00:11Z INFO orders-svc order processed id=71968
+    2026-03-04T10:00:12Z INFO orders-svc order processed id=92768
+    2026-03-04T10:00:16Z INFO orders-svc order processed id=92093
+    2026-03-04T10:00:18Z INFO orders-svc order processed id=6364
+    2026-03-04T10:00:19Z INFO orders-svc order processed id=32796
+    2026-03-04T10:00:23Z INFO orders-svc order processed id=63984
+    2026-03-04T10:00:24Z INFO orders-svc order processed id=19203
+    2026-03-04T10:00:26Z INFO orders-svc order processed id=46623
+    2026-03-04T10:00:29Z INFO orders-svc order processed id=71696
+    2026-03-04T10:00:31Z INFO orders-svc order processed id=53539
+    2026-03-04T10:00:33Z INFO orders-svc order processed id=62553
+    2026-03-04T10:00:36Z INFO orders-svc order processed id=76867
+    2026-03-04T10:00:37Z INFO orders-svc order processed id=94171
+    2026-03-04T10:00:38Z INFO orders-svc order processed id=23796
+    2026-03-04T10:00:39Z INFO orders-svc order processed id=80190
+    2026-03-04T10:00:40Z INFO orders-svc order processed id=36508
+    2026-03-04T10:00:41Z INFO orders-svc order processed id=4727
+    2026-03-04T10:00:42Z INFO orders-svc order processed id=76140
+    2026-03-04T10:00:45Z INFO orders-svc order processed id=42735
+    2026-03-04T10:00:47Z INFO orders-svc order processed id=62859
+    2026-03-04T10:00:49Z INFO orders-svc order processed id=54460
+    2026-03-04T10:00:50Z INFO orders-svc order processed id=81486
+    2026-03-04T10:00:53Z INFO orders-svc order processed id=79697
+    2026-03-04T10:00:55Z INFO orders-svc order processed id=69451
+    2026-03-04T10:00:56Z INFO orders-svc order processed id=33086
+    2026-03-04T10:01:00Z INFO orders-svc order processed id=56731
+    2026-03-04T10:01:01Z INFO orders-svc order processed id=62707
+    2026-03-04T10:01:03Z INFO orders-svc order processed id=11167
+    2026-03-04T10:01:04Z INFO orders-svc order processed id=9006
+    2026-03-04T10:01:05Z INFO orders-svc order processed id=80552
+    2026-03-04T10:01:07Z INFO orders-svc order processed id=21127
+    2026-03-04T10:01:08Z INFO orders-svc order processed id=7545
+    2026-03-04T10:01:09Z INFO orders-svc order processed id=56580
+    2026-03-04T10:01:10Z INFO orders-svc order processed id=91397
+    2026-03-04T10:01:11Z INFO orders-svc order processed id=8282
+    2026-03-04T10:01:13Z INFO orders-svc order processed id=93494
+    2026-03-04T10:01:14Z INFO orders-svc order processed id=77854
+    2026-03-04T10:01:15Z INFO orders-svc order processed id=69561
+    2026-03-04T10:01:16Z INFO orders-svc order processed id=29241
+    2026-03-04T10:01:17Z INFO orders-svc order processed id=27722
+    2026-03-04T10:01:19Z INFO orders-svc order processed id=82752
+    2026-03-04T10:01:21Z INFO orders-svc order processed id=5172
+    2026-03-04T10:01:22Z INFO orders-svc order processed id=61629
+    2026-03-04T10:01:24Z INFO orders-svc order processed id=21174
+    2026-03-04T10:01:25Z INFO orders-svc order processed id=98566
+    2026-03-04T10:01:27Z INFO orders-svc order processed id=93692
+    2026-03-04T10:01:28Z INFO orders-svc order processed id=40874
+    2026-03-04T10:01:29Z INFO orders-svc order processed id=31528
+    2026-03-04T10:01:31Z INFO orders-svc order processed id=68019
+    2026-03-04T10:01:34Z INFO orders-svc order processed id=40102
+    2026-03-04T10:01:35Z INFO orders-svc order processed id=91191
+    2026-03-04T10:01:37Z INFO orders-svc order processed id=9880
+    2026-03-04T10:01:38Z INFO orders-svc order processed id=55468
+    2026-03-04T10:01:39Z INFO orders-svc order processed id=99114
+    2026-03-04T10:01:40Z INFO orders-svc order processed id=63337
+    2026-03-04T10:01:41Z INFO orders-svc order processed id=32093
+    2026-03-04T10:01:43Z INFO orders-svc order processed id=48990
+    2026-03-04T10:01:45Z INFO orders-svc order processed id=3712
+    2026-03-04T10:01:48Z INFO orders-svc order processed id=8327
+    2026-03-04T10:01:49Z INFO orders-svc order processed id=17055
+    2026-03-04T10:01:51Z INFO orders-svc order processed id=81162
+    2026-03-04T10:01:54Z INFO orders-svc order processed id=6348
+    2026-03-04T10:01:56Z INFO orders-svc order processed id=75628
+    2026-03-04T10:01:57Z INFO orders-svc order processed id=73720
+    2026-03-04T10:01:58Z INFO orders-svc order processed id=32538
+    2026-03-04T10:01:59Z INFO orders-svc order processed id=64799
+    2026-03-04T10:02:00Z INFO orders-svc order processed id=12291
+    2026-03-04T10:02:01Z INFO orders-svc order processed id=98967
+    2026-03-04T10:02:02Z INFO orders-svc order processed id=1322
+    2026-03-04T10:02:04Z INFO orders-svc order processed id=75941
+    2026-03-04T10:02:05Z INFO orders-svc order processed id=54615
+    2026-03-04T10:02:06Z INFO orders-svc order processed id=11439
+    2026-03-04T10:02:14Z INFO orders-svc order processed id=35084
+    2026-03-04T10:02:15Z INFO orders-svc order processed id=54138
+    2026-03-04T10:02:17Z INFO orders-svc order processed id=69307
+    2026-03-04T10:02:19Z INFO orders-svc order processed id=72747
+    2026-03-04T10:02:20Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:20Z INFO orders-svc order processed id=90470
+    2026-03-04T10:02:23Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:23Z INFO orders-svc order processed id=20532
+    2026-03-04T10:02:26Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:26Z INFO orders-svc order processed id=13485
+    2026-03-04T10:02:27Z INFO orders-svc order processed id=89195
+    2026-03-04T10:02:29Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:29Z INFO orders-svc order processed id=44906
+    2026-03-04T10:02:31Z INFO orders-svc order processed id=38089
+    2026-03-04T10:02:32Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:33Z INFO orders-svc order processed id=31174
+    2026-03-04T10:02:34Z INFO orders-svc order processed id=23582
+    2026-03-04T10:02:35Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:35Z INFO orders-svc order processed id=46632
+    2026-03-04T10:02:36Z INFO orders-svc order processed id=32880
+    2026-03-04T10:02:37Z INFO orders-svc order processed id=28651
+    2026-03-04T10:02:38Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:39Z INFO orders-svc order processed id=65559
+    2026-03-04T10:02:41Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:42Z INFO orders-svc order processed id=99123
+    2026-03-04T10:02:44Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:44Z INFO orders-svc order processed id=47634
+    2026-03-04T10:02:47Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:47Z INFO orders-svc order processed id=47819
+    2026-03-04T10:02:48Z INFO orders-svc order processed id=17217
+    2026-03-04T10:02:49Z INFO orders-svc order processed id=92014
+    2026-03-04T10:02:50Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:50Z INFO orders-svc order processed id=48326
+    2026-03-04T10:02:51Z INFO orders-svc order processed id=74537
+    2026-03-04T10:02:52Z INFO orders-svc order processed id=92506
+    2026-03-04T10:02:53Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:55Z INFO orders-svc order processed id=85837
+    2026-03-04T10:02:56Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:02:57Z INFO orders-svc order processed id=58816
+    2026-03-04T10:02:58Z INFO orders-svc order processed id=72316
+    2026-03-04T10:02:59Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:02Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:02Z INFO orders-svc order processed id=34524
+    2026-03-04T10:03:04Z INFO orders-svc order processed id=16183
+    2026-03-04T10:03:05Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:07Z INFO orders-svc order processed id=93821
+    2026-03-04T10:03:08Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:11Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:11Z INFO orders-svc order processed id=80179
+    2026-03-04T10:03:12Z INFO orders-svc order processed id=67917
+    2026-03-04T10:03:13Z INFO orders-svc order processed id=65821
+    2026-03-04T10:03:14Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:14Z INFO orders-svc order processed id=35106
+    2026-03-04T10:03:15Z INFO orders-svc order processed id=31431
+    2026-03-04T10:03:16Z INFO orders-svc order processed id=80866
+    2026-03-04T10:03:17Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:17Z INFO orders-svc order processed id=92962
+    2026-03-04T10:03:18Z INFO orders-svc order processed id=12576
+    2026-03-04T10:03:20Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:20Z INFO orders-svc order processed id=12574
+    2026-03-04T10:03:21Z INFO orders-svc order processed id=8674
+    2026-03-04T10:03:23Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:23Z INFO orders-svc order processed id=74053
+    2026-03-04T10:03:25Z INFO orders-svc order processed id=80616
+    2026-03-04T10:03:26Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:27Z INFO orders-svc order processed id=27428
+    2026-03-04T10:03:29Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:29Z INFO orders-svc order processed id=40128
+    2026-03-04T10:03:31Z INFO orders-svc order processed id=52947
+    2026-03-04T10:03:32Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:32Z INFO orders-svc order processed id=95555
+    2026-03-04T10:03:33Z INFO orders-svc order processed id=11762
+    2026-03-04T10:03:34Z INFO orders-svc order processed id=91584
+    2026-03-04T10:03:35Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:35Z INFO orders-svc order processed id=6881
+    2026-03-04T10:03:36Z INFO orders-svc order processed id=77558
+    2026-03-04T10:03:38Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:38Z INFO orders-svc order processed id=48553
+    2026-03-04T10:03:40Z INFO orders-svc order processed id=36978
+    2026-03-04T10:03:41Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:43Z INFO orders-svc order processed id=48914
+    2026-03-04T10:03:44Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:44Z INFO orders-svc order processed id=22396
+    2026-03-04T10:03:45Z INFO orders-svc order processed id=54741
+    2026-03-04T10:03:46Z INFO orders-svc order processed id=30917
+    2026-03-04T10:03:47Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:48Z INFO orders-svc order processed id=89934
+    2026-03-04T10:03:49Z INFO orders-svc order processed id=7450
+    2026-03-04T10:03:50Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:50Z INFO orders-svc order processed id=57466
+    2026-03-04T10:03:51Z INFO orders-svc order processed id=91631
+    2026-03-04T10:03:53Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:54Z INFO orders-svc order processed id=70004
+    2026-03-04T10:03:55Z INFO orders-svc order processed id=24579
+    2026-03-04T10:03:56Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:03:57Z INFO orders-svc order processed id=3452
+    2026-03-04T10:03:59Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:01Z INFO orders-svc order processed id=89380
+    2026-03-04T10:04:02Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:02Z INFO orders-svc order processed id=83004
+    2026-03-04T10:04:03Z INFO orders-svc order processed id=19515
+    2026-03-04T10:04:05Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:07Z INFO orders-svc order processed id=70380
+    2026-03-04T10:04:08Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:08Z INFO orders-svc order processed id=62964
+    2026-03-04T10:04:10Z INFO orders-svc order processed id=45928
+    2026-03-04T10:04:11Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:13Z INFO orders-svc order processed id=39822
+    2026-03-04T10:04:14Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:16Z INFO orders-svc order processed id=44889
+    2026-03-04T10:04:17Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:17Z INFO orders-svc order processed id=65082
+    2026-03-04T10:04:20Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:20Z INFO orders-svc order processed id=95497
+    2026-03-04T10:04:21Z INFO orders-svc order processed id=4975
+    2026-03-04T10:04:22Z INFO orders-svc order processed id=18763
+    2026-03-04T10:04:23Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:24Z INFO orders-svc order processed id=56820
+    2026-03-04T10:04:26Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:29Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:30Z INFO orders-svc order processed id=33472
+    2026-03-04T10:04:31Z INFO orders-svc order processed id=4653
+    2026-03-04T10:04:32Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:33Z INFO orders-svc order processed id=44147
+    2026-03-04T10:04:34Z INFO orders-svc order processed id=65474
+    2026-03-04T10:04:35Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:36Z INFO orders-svc order processed id=25145
+    2026-03-04T10:04:38Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:38Z INFO orders-svc order processed id=44196
+    2026-03-04T10:04:39Z INFO orders-svc order processed id=64362
+    2026-03-04T10:04:41Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:42Z INFO orders-svc order processed id=15750
+    2026-03-04T10:04:44Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:47Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:47Z INFO orders-svc order processed id=84744
+    2026-03-04T10:04:49Z INFO orders-svc order processed id=78221
+    2026-03-04T10:04:50Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:51Z INFO orders-svc order processed id=1807
+    2026-03-04T10:04:52Z INFO orders-svc order processed id=61657
+    2026-03-04T10:04:53Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:53Z INFO orders-svc order processed id=73436
+    2026-03-04T10:04:54Z INFO orders-svc order processed id=65360
+    2026-03-04T10:04:55Z INFO orders-svc order processed id=35458
+    2026-03-04T10:04:56Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:04:57Z INFO orders-svc order processed id=62940
+    2026-03-04T10:04:59Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:02Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:05Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:06Z INFO orders-svc order processed id=91483
+    2026-03-04T10:05:08Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:08Z INFO orders-svc order processed id=15650
+    2026-03-04T10:05:11Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:11Z INFO orders-svc order processed id=77005
+    2026-03-04T10:05:12Z INFO orders-svc order processed id=39140
+    2026-03-04T10:05:14Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:14Z INFO orders-svc order processed id=19503
+    2026-03-04T10:05:16Z INFO orders-svc order processed id=68653
+    2026-03-04T10:05:17Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:17Z INFO orders-svc order processed id=57583
+    2026-03-04T10:05:20Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:21Z INFO orders-svc order processed id=57273
+    2026-03-04T10:05:23Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:23Z INFO orders-svc order processed id=55415
+    2026-03-04T10:05:24Z INFO orders-svc order processed id=88148
+    2026-03-04T10:05:26Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:29Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:31Z INFO orders-svc order processed id=68398
+    2026-03-04T10:05:32Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:34Z INFO orders-svc order processed id=60557
+    2026-03-04T10:05:35Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:35Z INFO orders-svc order processed id=67561
+    2026-03-04T10:05:36Z INFO orders-svc order processed id=45230
+    2026-03-04T10:05:37Z INFO orders-svc order processed id=35002
+    2026-03-04T10:05:38Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:40Z INFO orders-svc order processed id=94654
+    2026-03-04T10:05:41Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:41Z INFO orders-svc order processed id=41247
+    2026-03-04T10:05:43Z INFO orders-svc order processed id=60182
+    2026-03-04T10:05:44Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:44Z INFO orders-svc order processed id=19390
+    2026-03-04T10:05:45Z INFO orders-svc order processed id=25892
+    2026-03-04T10:05:47Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:47Z INFO orders-svc order processed id=54630
+    2026-03-04T10:05:48Z INFO orders-svc order processed id=33394
+    2026-03-04T10:05:49Z INFO orders-svc order processed id=57155
+    2026-03-04T10:05:50Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:50Z INFO orders-svc order processed id=98827
+    2026-03-04T10:05:52Z INFO orders-svc order processed id=34765
+    2026-03-04T10:05:53Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:54Z INFO orders-svc order processed id=84746
+    2026-03-04T10:05:55Z INFO orders-svc order processed id=55271
+    2026-03-04T10:05:56Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:05:58Z INFO orders-svc order processed id=36869
+    2026-03-04T10:05:59Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:01Z INFO orders-svc order processed id=95826
+    2026-03-04T10:06:02Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:02Z INFO orders-svc order processed id=71881
+    2026-03-04T10:06:03Z INFO orders-svc order processed id=85318
+    2026-03-04T10:06:05Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:06Z INFO orders-svc order processed id=89035
+    2026-03-04T10:06:08Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:10Z INFO orders-svc order processed id=9476
+    2026-03-04T10:06:11Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:11Z INFO orders-svc order processed id=98931
+    2026-03-04T10:06:14Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:14Z INFO orders-svc order processed id=82609
+    2026-03-04T10:06:15Z INFO orders-svc order processed id=59264
+    2026-03-04T10:06:17Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:19Z INFO orders-svc order processed id=5265
+    2026-03-04T10:06:20Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:20Z INFO orders-svc order processed id=74172
+    2026-03-04T10:06:22Z INFO orders-svc order processed id=35811
+    2026-03-04T10:06:23Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:25Z INFO orders-svc order processed id=70905
+    2026-03-04T10:06:26Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:29Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:32Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:33Z INFO orders-svc order processed id=61283
+    2026-03-04T10:06:35Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:38Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:39Z INFO orders-svc order processed id=10384
+    2026-03-04T10:06:41Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:41Z INFO orders-svc order processed id=37301
+    2026-03-04T10:06:43Z INFO orders-svc order processed id=60166
+    2026-03-04T10:06:44Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:47Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:47Z INFO orders-svc order processed id=8497
+    2026-03-04T10:06:48Z INFO orders-svc order processed id=1221
+    2026-03-04T10:06:50Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:50Z INFO orders-svc order processed id=32364
+    2026-03-04T10:06:52Z INFO orders-svc order processed id=18694
+    2026-03-04T10:06:53Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:53Z INFO orders-svc order processed id=92658
+    2026-03-04T10:06:56Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:06:57Z INFO orders-svc order processed id=89532
+    2026-03-04T10:06:59Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:01Z INFO orders-svc order processed id=60999
+    2026-03-04T10:07:02Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:03Z INFO orders-svc order processed id=81942
+    2026-03-04T10:07:05Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:05Z INFO orders-svc order processed id=28053
+    2026-03-04T10:07:06Z INFO orders-svc order processed id=69448
+    2026-03-04T10:07:07Z INFO orders-svc order processed id=37404
+    2026-03-04T10:07:08Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:09Z INFO orders-svc order processed id=87507
+    2026-03-04T10:07:10Z INFO orders-svc order processed id=44041
+    2026-03-04T10:07:11Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:11Z INFO orders-svc order processed id=74385
+    2026-03-04T10:07:12Z INFO orders-svc order processed id=18932
+    2026-03-04T10:07:14Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:14Z INFO orders-svc order processed id=55536
+    2026-03-04T10:07:16Z INFO orders-svc order processed id=40561
+    2026-03-04T10:07:17Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:17Z INFO orders-svc order processed id=2325
+    2026-03-04T10:07:18Z INFO orders-svc order processed id=53413
+    2026-03-04T10:07:19Z INFO orders-svc order processed id=26596
+    2026-03-04T10:07:20Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:21Z INFO orders-svc order processed id=50512
+    2026-03-04T10:07:23Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:23Z INFO orders-svc order processed id=57346
+    2026-03-04T10:07:25Z INFO orders-svc order processed id=29569
+    2026-03-04T10:07:26Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:28Z INFO orders-svc order processed id=84087
+    2026-03-04T10:07:29Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:30Z INFO orders-svc order processed id=11767
+    2026-03-04T10:07:32Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:32Z INFO orders-svc order processed id=45919
+    2026-03-04T10:07:33Z INFO orders-svc order processed id=86223
+    2026-03-04T10:07:34Z INFO orders-svc order processed id=9490
+    2026-03-04T10:07:35Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:36Z INFO orders-svc order processed id=56944
+    2026-03-04T10:07:37Z INFO orders-svc order processed id=79347
+    2026-03-04T10:07:38Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:39Z INFO orders-svc order processed id=71633
+    2026-03-04T10:07:40Z INFO orders-svc order processed id=5920
+    2026-03-04T10:07:41Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:42Z INFO orders-svc order processed id=308
+    2026-03-04T10:07:44Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:44Z INFO orders-svc order processed id=80030
+    2026-03-04T10:07:45Z INFO orders-svc order processed id=56129
+    2026-03-04T10:07:46Z INFO orders-svc order processed id=59316
+    2026-03-04T10:07:47Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:49Z INFO orders-svc order processed id=4226
+    2026-03-04T10:07:50Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:53Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:53Z INFO orders-svc order processed id=60336
+    2026-03-04T10:07:55Z INFO orders-svc order processed id=82791
+    2026-03-04T10:07:56Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:56Z INFO orders-svc order processed id=30863
+    2026-03-04T10:07:58Z INFO orders-svc order processed id=5471
+    2026-03-04T10:07:59Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:07:59Z INFO orders-svc order processed id=97875
+    2026-03-04T10:08:00Z INFO orders-svc order processed id=95179
+    2026-03-04T10:08:01Z INFO orders-svc order processed id=69607
+    2026-03-04T10:08:02Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:04Z INFO orders-svc order processed id=57481
+    2026-03-04T10:08:05Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:05Z INFO orders-svc order processed id=31067
+    2026-03-04T10:08:06Z INFO orders-svc order processed id=99234
+    2026-03-04T10:08:07Z INFO orders-svc order processed id=87274
+    2026-03-04T10:08:08Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:08Z INFO orders-svc order processed id=10638
+    2026-03-04T10:08:11Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:14Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:15Z INFO orders-svc order processed id=91585
+    2026-03-04T10:08:17Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:17Z INFO orders-svc order processed id=52896
+    2026-03-04T10:08:18Z INFO orders-svc order processed id=93411
+    2026-03-04T10:08:20Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:23Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:23Z INFO orders-svc order processed id=10762
+    2026-03-04T10:08:24Z INFO orders-svc order processed id=60543
+    2026-03-04T10:08:26Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:28Z INFO orders-svc order processed id=56434
+    2026-03-04T10:08:29Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:32Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:32Z INFO orders-svc order processed id=52313
+    2026-03-04T10:08:35Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:35Z INFO orders-svc order processed id=73679
+    2026-03-04T10:08:36Z INFO orders-svc order processed id=81297
+    2026-03-04T10:08:37Z INFO orders-svc order processed id=36400
+    2026-03-04T10:08:38Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:38Z INFO orders-svc order processed id=26256
+    2026-03-04T10:08:40Z INFO orders-svc order processed id=24230
+    2026-03-04T10:08:41Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:42Z INFO orders-svc order processed id=54196
+    2026-03-04T10:08:43Z INFO orders-svc order processed id=64624
+    2026-03-04T10:08:44Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:45Z INFO orders-svc order processed id=54031
+    2026-03-04T10:08:46Z INFO orders-svc order processed id=3859
+    2026-03-04T10:08:47Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:47Z INFO orders-svc order processed id=93754
+    2026-03-04T10:08:48Z INFO orders-svc order processed id=70357
+    2026-03-04T10:08:49Z INFO orders-svc order processed id=81268
+    2026-03-04T10:08:50Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:50Z INFO orders-svc order processed id=22462
+    2026-03-04T10:08:53Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:54Z INFO orders-svc order processed id=1842
+    2026-03-04T10:08:55Z INFO orders-svc order processed id=97523
+    2026-03-04T10:08:56Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:08:56Z INFO orders-svc order processed id=12187
+    2026-03-04T10:08:57Z INFO orders-svc order processed id=42490
+    2026-03-04T10:08:58Z INFO orders-svc order processed id=91332
+    2026-03-04T10:08:59Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:02Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:04Z INFO orders-svc order processed id=45686
+    2026-03-04T10:09:05Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:05Z INFO orders-svc order processed id=94783
+    2026-03-04T10:09:07Z INFO orders-svc order processed id=45878
+    2026-03-04T10:09:08Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:08Z INFO orders-svc order processed id=6586
+    2026-03-04T10:09:10Z INFO orders-svc order processed id=69993
+    2026-03-04T10:09:11Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:12Z INFO orders-svc order processed id=71284
+    2026-03-04T10:09:13Z INFO orders-svc order processed id=13988
+    2026-03-04T10:09:14Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:14Z INFO orders-svc order processed id=75888
+    2026-03-04T10:09:15Z INFO orders-svc order processed id=88138
+    2026-03-04T10:09:17Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:20Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:20Z INFO orders-svc order processed id=97937
+    2026-03-04T10:09:21Z INFO orders-svc order processed id=59412
+    2026-03-04T10:09:22Z INFO orders-svc order processed id=58132
+    2026-03-04T10:09:23Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:26Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:26Z INFO orders-svc order processed id=34545
+    2026-03-04T10:09:28Z INFO orders-svc order processed id=21390
+    2026-03-04T10:09:29Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:29Z INFO orders-svc order processed id=9719
+    2026-03-04T10:09:30Z INFO orders-svc order processed id=18704
+    2026-03-04T10:09:32Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:32Z INFO orders-svc order processed id=55204
+    2026-03-04T10:09:35Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:35Z INFO orders-svc order processed id=10699
+    2026-03-04T10:09:36Z INFO orders-svc order processed id=92911
+    2026-03-04T10:09:38Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:38Z INFO orders-svc order processed id=77721
+    2026-03-04T10:09:40Z INFO orders-svc order processed id=74710
+    2026-03-04T10:09:41Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:42Z INFO orders-svc order processed id=67488
+    2026-03-04T10:09:43Z INFO orders-svc order processed id=49703
+    2026-03-04T10:09:44Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:47Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:48Z INFO orders-svc order processed id=86700
+    2026-03-04T10:09:49Z INFO orders-svc order processed id=28216
+    2026-03-04T10:09:50Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:53Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:54Z INFO orders-svc order processed id=4541
+    2026-03-04T10:09:55Z INFO orders-svc order processed id=26692
+    2026-03-04T10:09:56Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+    2026-03-04T10:09:59Z ERROR orders-svc upstream timeout calling payments-db after 5000ms
+  logs/payments-db.log: |
+    2026-03-04T10:00:04Z INFO payments-db query ok 8ms active_conns=14/100
+    2026-03-04T10:00:07Z INFO payments-db query ok 7ms active_conns=19/100
+    2026-03-04T10:00:08Z INFO payments-db query ok 1ms active_conns=29/100
+    2026-03-04T10:00:12Z INFO payments-db query ok 4ms active_conns=13/100
+    2026-03-04T10:00:13Z INFO payments-db query ok 6ms active_conns=38/100
+    2026-03-04T10:00:15Z INFO payments-db query ok 6ms active_conns=26/100
+    2026-03-04T10:00:18Z INFO payments-db query ok 9ms active_conns=39/100
+    2026-03-04T10:00:21Z INFO payments-db query ok 7ms active_conns=13/100
+    2026-03-04T10:00:22Z INFO payments-db query ok 8ms active_conns=39/100
+    2026-03-04T10:00:24Z INFO payments-db query ok 9ms active_conns=40/100
+    2026-03-04T10:00:25Z INFO payments-db query ok 8ms active_conns=18/100
+    2026-03-04T10:00:31Z INFO payments-db query ok 3ms active_conns=37/100
+    2026-03-04T10:00:33Z INFO payments-db query ok 2ms active_conns=33/100
+    2026-03-04T10:00:37Z INFO payments-db query ok 8ms active_conns=17/100
+    2026-03-04T10:00:39Z INFO payments-db query ok 4ms active_conns=17/100
+    2026-03-04T10:00:42Z INFO payments-db query ok 6ms active_conns=36/100
+    2026-03-04T10:00:43Z INFO payments-db query ok 3ms active_conns=15/100
+    2026-03-04T10:00:49Z INFO payments-db query ok 5ms active_conns=25/100
+    2026-03-04T10:00:51Z INFO payments-db query ok 9ms active_conns=27/100
+    2026-03-04T10:00:52Z INFO payments-db query ok 5ms active_conns=37/100
+    2026-03-04T10:00:54Z INFO payments-db query ok 3ms active_conns=19/100
+    2026-03-04T10:00:55Z INFO payments-db query ok 6ms active_conns=21/100
+    2026-03-04T10:00:57Z INFO payments-db query ok 7ms active_conns=29/100
+    2026-03-04T10:00:59Z INFO payments-db query ok 5ms active_conns=24/100
+    2026-03-04T10:01:07Z INFO payments-db query ok 4ms active_conns=11/100
+    2026-03-04T10:01:09Z INFO payments-db query ok 8ms active_conns=25/100
+    2026-03-04T10:01:10Z INFO payments-db query ok 9ms active_conns=19/100
+    2026-03-04T10:01:13Z INFO payments-db query ok 6ms active_conns=12/100
+    2026-03-04T10:01:15Z INFO payments-db query ok 7ms active_conns=11/100
+    2026-03-04T10:01:17Z INFO payments-db query ok 7ms active_conns=21/100
+    2026-03-04T10:01:18Z INFO payments-db query ok 7ms active_conns=22/100
+    2026-03-04T10:01:20Z INFO payments-db query ok 3ms active_conns=22/100
+    2026-03-04T10:01:22Z INFO payments-db query ok 7ms active_conns=20/100
+    2026-03-04T10:01:23Z INFO payments-db query ok 7ms active_conns=37/100
+    2026-03-04T10:01:25Z INFO payments-db query ok 1ms active_conns=32/100
+    2026-03-04T10:01:26Z INFO payments-db query ok 6ms active_conns=19/100
+    2026-03-04T10:01:27Z INFO payments-db query ok 4ms active_conns=31/100
+    2026-03-04T10:01:28Z INFO payments-db query ok 6ms active_conns=19/100
+    2026-03-04T10:01:29Z INFO payments-db query ok 4ms active_conns=40/100
+    2026-03-04T10:01:30Z INFO payments-db query ok 1ms active_conns=24/100
+    2026-03-04T10:01:39Z INFO payments-db query ok 8ms active_conns=38/100
+    2026-03-04T10:01:40Z INFO payments-db query ok 5ms active_conns=36/100
+    2026-03-04T10:01:42Z INFO payments-db query ok 8ms active_conns=32/100
+    2026-03-04T10:01:47Z INFO payments-db query ok 5ms active_conns=15/100
+    2026-03-04T10:01:50Z INFO payments-db query ok 7ms active_conns=14/100
+    2026-03-04T10:01:53Z INFO payments-db query ok 6ms active_conns=24/100
+    2026-03-04T10:01:55Z INFO payments-db query ok 7ms active_conns=31/100
+    2026-03-04T10:01:56Z INFO payments-db query ok 6ms active_conns=22/100
+    2026-03-04T10:02:00Z INFO payments-db query ok 2ms active_conns=34/100
+    2026-03-04T10:02:01Z INFO payments-db query ok 8ms active_conns=37/100
+    2026-03-04T10:02:02Z INFO payments-db query ok 3ms active_conns=36/100
+    2026-03-04T10:02:05Z INFO payments-db query ok 1ms active_conns=31/100
+    2026-03-04T10:02:07Z INFO payments-db query ok 1ms active_conns=18/100
+    2026-03-04T10:02:08Z WARN payments-db slow query 4210ms: SELECT * FROM ledger WHERE ... (missing index)
+    2026-03-04T10:02:11Z INFO payments-db query ok 1ms active_conns=31/100
+    2026-03-04T10:02:12Z INFO payments-db query ok 6ms active_conns=22/100
+    2026-03-04T10:02:13Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:15Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:17Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:19Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:20Z INFO payments-db query ok 2ms active_conns=11/100
+    2026-03-04T10:02:21Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:21Z INFO payments-db query ok 8ms active_conns=30/100
+    2026-03-04T10:02:23Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:23Z INFO payments-db query ok 6ms active_conns=14/100
+    2026-03-04T10:02:25Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:27Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:28Z INFO payments-db query ok 2ms active_conns=29/100
+    2026-03-04T10:02:29Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:30Z INFO payments-db query ok 8ms active_conns=21/100
+    2026-03-04T10:02:31Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:32Z INFO payments-db query ok 6ms active_conns=40/100
+    2026-03-04T10:02:33Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:33Z INFO payments-db query ok 2ms active_conns=14/100
+    2026-03-04T10:02:35Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:35Z INFO payments-db query ok 2ms active_conns=10/100
+    2026-03-04T10:02:37Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:37Z INFO payments-db query ok 8ms active_conns=10/100
+    2026-03-04T10:02:39Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:41Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:42Z INFO payments-db query ok 6ms active_conns=14/100
+    2026-03-04T10:02:43Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:44Z INFO payments-db query ok 2ms active_conns=34/100
+    2026-03-04T10:02:45Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:45Z INFO payments-db query ok 7ms active_conns=38/100
+    2026-03-04T10:02:47Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:49Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:51Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:51Z INFO payments-db query ok 1ms active_conns=27/100
+    2026-03-04T10:02:52Z INFO payments-db query ok 1ms active_conns=34/100
+    2026-03-04T10:02:53Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:55Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:55Z INFO payments-db query ok 6ms active_conns=28/100
+    2026-03-04T10:02:56Z INFO payments-db query ok 7ms active_conns=19/100
+    2026-03-04T10:02:57Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:57Z INFO payments-db query ok 4ms active_conns=26/100
+    2026-03-04T10:02:58Z INFO payments-db query ok 7ms active_conns=14/100
+    2026-03-04T10:02:59Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:02:59Z INFO payments-db query ok 8ms active_conns=11/100
+    2026-03-04T10:03:00Z INFO payments-db query ok 6ms active_conns=18/100
+    2026-03-04T10:03:01Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:01Z INFO payments-db query ok 1ms active_conns=30/100
+    2026-03-04T10:03:03Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:04Z INFO payments-db query ok 1ms active_conns=32/100
+    2026-03-04T10:03:05Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:05Z INFO payments-db query ok 7ms active_conns=13/100
+    2026-03-04T10:03:06Z INFO payments-db query ok 2ms active_conns=32/100
+    2026-03-04T10:03:07Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:09Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:09Z INFO payments-db query ok 5ms active_conns=19/100
+    2026-03-04T10:03:11Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:11Z INFO payments-db query ok 2ms active_conns=14/100
+    2026-03-04T10:03:13Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:15Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:16Z INFO payments-db query ok 5ms active_conns=23/100
+    2026-03-04T10:03:17Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:18Z INFO payments-db query ok 5ms active_conns=37/100
+    2026-03-04T10:03:19Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:19Z INFO payments-db query ok 6ms active_conns=33/100
+    2026-03-04T10:03:20Z INFO payments-db query ok 5ms active_conns=32/100
+    2026-03-04T10:03:21Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:21Z INFO payments-db query ok 3ms active_conns=11/100
+    2026-03-04T10:03:23Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:25Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:27Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:29Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:29Z INFO payments-db query ok 8ms active_conns=19/100
+    2026-03-04T10:03:31Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:33Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:35Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:37Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:37Z INFO payments-db query ok 6ms active_conns=11/100
+    2026-03-04T10:03:39Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:39Z INFO payments-db query ok 8ms active_conns=40/100
+    2026-03-04T10:03:41Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:42Z INFO payments-db query ok 8ms active_conns=30/100
+    2026-03-04T10:03:43Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:43Z INFO payments-db query ok 9ms active_conns=10/100
+    2026-03-04T10:03:45Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:47Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:47Z INFO payments-db query ok 2ms active_conns=21/100
+    2026-03-04T10:03:49Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:51Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:53Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:54Z INFO payments-db query ok 2ms active_conns=15/100
+    2026-03-04T10:03:55Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:57Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:03:57Z INFO payments-db query ok 9ms active_conns=34/100
+    2026-03-04T10:03:59Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:01Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:02Z INFO payments-db query ok 7ms active_conns=21/100
+    2026-03-04T10:04:03Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:05Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:06Z INFO payments-db query ok 8ms active_conns=18/100
+    2026-03-04T10:04:07Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:08Z INFO payments-db query ok 9ms active_conns=12/100
+    2026-03-04T10:04:09Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:11Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:13Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:13Z INFO payments-db query ok 5ms active_conns=29/100
+    2026-03-04T10:04:15Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:15Z INFO payments-db query ok 2ms active_conns=15/100
+    2026-03-04T10:04:17Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:17Z INFO payments-db query ok 8ms active_conns=32/100
+    2026-03-04T10:04:18Z INFO payments-db query ok 8ms active_conns=36/100
+    2026-03-04T10:04:19Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:21Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:21Z INFO payments-db query ok 6ms active_conns=23/100
+    2026-03-04T10:04:23Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:23Z INFO payments-db query ok 2ms active_conns=19/100
+    2026-03-04T10:04:25Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:26Z INFO payments-db query ok 8ms active_conns=20/100
+    2026-03-04T10:04:27Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:27Z INFO payments-db query ok 6ms active_conns=40/100
+    2026-03-04T10:04:29Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:29Z INFO payments-db query ok 3ms active_conns=15/100
+    2026-03-04T10:04:30Z INFO payments-db query ok 3ms active_conns=23/100
+    2026-03-04T10:04:31Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:31Z INFO payments-db query ok 4ms active_conns=31/100
+    2026-03-04T10:04:33Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:34Z INFO payments-db query ok 8ms active_conns=26/100
+    2026-03-04T10:04:35Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:35Z INFO payments-db query ok 6ms active_conns=17/100
+    2026-03-04T10:04:36Z INFO payments-db query ok 5ms active_conns=13/100
+    2026-03-04T10:04:37Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:38Z INFO payments-db query ok 3ms active_conns=34/100
+    2026-03-04T10:04:39Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:41Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:41Z INFO payments-db query ok 2ms active_conns=19/100
+    2026-03-04T10:04:43Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:45Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:46Z INFO payments-db query ok 1ms active_conns=28/100
+    2026-03-04T10:04:47Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:48Z INFO payments-db query ok 8ms active_conns=17/100
+    2026-03-04T10:04:49Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:49Z INFO payments-db query ok 8ms active_conns=35/100
+    2026-03-04T10:04:51Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:53Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:54Z INFO payments-db query ok 9ms active_conns=10/100
+    2026-03-04T10:04:55Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:55Z INFO payments-db query ok 6ms active_conns=19/100
+    2026-03-04T10:04:57Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:57Z INFO payments-db query ok 3ms active_conns=22/100
+    2026-03-04T10:04:58Z INFO payments-db query ok 7ms active_conns=29/100
+    2026-03-04T10:04:59Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:04:59Z INFO payments-db query ok 3ms active_conns=21/100
+    2026-03-04T10:05:01Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:02Z INFO payments-db query ok 8ms active_conns=25/100
+    2026-03-04T10:05:03Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:04Z INFO payments-db query ok 4ms active_conns=40/100
+    2026-03-04T10:05:05Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:07Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:09Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:11Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:11Z INFO payments-db query ok 8ms active_conns=11/100
+    2026-03-04T10:05:12Z INFO payments-db query ok 4ms active_conns=24/100
+    2026-03-04T10:05:13Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:13Z INFO payments-db query ok 7ms active_conns=18/100
+    2026-03-04T10:05:14Z INFO payments-db query ok 5ms active_conns=34/100
+    2026-03-04T10:05:15Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:17Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:17Z INFO payments-db query ok 3ms active_conns=27/100
+    2026-03-04T10:05:18Z INFO payments-db query ok 7ms active_conns=22/100
+    2026-03-04T10:05:19Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:20Z INFO payments-db query ok 3ms active_conns=21/100
+    2026-03-04T10:05:21Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:23Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:23Z INFO payments-db query ok 4ms active_conns=30/100
+    2026-03-04T10:05:25Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:25Z INFO payments-db query ok 7ms active_conns=23/100
+    2026-03-04T10:05:27Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:29Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:31Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:33Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:34Z INFO payments-db query ok 6ms active_conns=36/100
+    2026-03-04T10:05:35Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:35Z INFO payments-db query ok 6ms active_conns=39/100
+    2026-03-04T10:05:37Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:39Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:40Z INFO payments-db query ok 4ms active_conns=21/100
+    2026-03-04T10:05:41Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:42Z INFO payments-db query ok 6ms active_conns=15/100
+    2026-03-04T10:05:43Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:43Z INFO payments-db query ok 2ms active_conns=30/100
+    2026-03-04T10:05:45Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:47Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:49Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:50Z INFO payments-db query ok 6ms active_conns=19/100
+    2026-03-04T10:05:51Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:51Z INFO payments-db query ok 8ms active_conns=19/100
+    2026-03-04T10:05:52Z INFO payments-db query ok 1ms active_conns=19/100
+    2026-03-04T10:05:53Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:53Z INFO payments-db query ok 2ms active_conns=35/100
+    2026-03-04T10:05:55Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:55Z INFO payments-db query ok 6ms active_conns=20/100
+    2026-03-04T10:05:57Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:58Z INFO payments-db query ok 4ms active_conns=34/100
+    2026-03-04T10:05:59Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:05:59Z INFO payments-db query ok 8ms active_conns=32/100
+    2026-03-04T10:06:01Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:03Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:03Z INFO payments-db query ok 7ms active_conns=30/100
+    2026-03-04T10:06:05Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:07Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:09Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:10Z INFO payments-db query ok 9ms active_conns=14/100
+    2026-03-04T10:06:11Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:12Z INFO payments-db query ok 5ms active_conns=18/100
+    2026-03-04T10:06:13Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:13Z INFO payments-db query ok 6ms active_conns=40/100
+    2026-03-04T10:06:14Z INFO payments-db query ok 1ms active_conns=31/100
+    2026-03-04T10:06:15Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:16Z INFO payments-db query ok 2ms active_conns=30/100
+    2026-03-04T10:06:17Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:19Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:21Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:21Z INFO payments-db query ok 4ms active_conns=13/100
+    2026-03-04T10:06:23Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:24Z INFO payments-db query ok 9ms active_conns=13/100
+    2026-03-04T10:06:25Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:27Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:29Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:29Z INFO payments-db query ok 8ms active_conns=40/100
+    2026-03-04T10:06:31Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:31Z INFO payments-db query ok 6ms active_conns=30/100
+    2026-03-04T10:06:32Z INFO payments-db query ok 6ms active_conns=23/100
+    2026-03-04T10:06:33Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:35Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:35Z INFO payments-db query ok 9ms active_conns=12/100
+    2026-03-04T10:06:37Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:37Z INFO payments-db query ok 2ms active_conns=21/100
+    2026-03-04T10:06:38Z INFO payments-db query ok 5ms active_conns=34/100
+    2026-03-04T10:06:39Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:39Z INFO payments-db query ok 2ms active_conns=14/100
+    2026-03-04T10:06:41Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:41Z INFO payments-db query ok 8ms active_conns=23/100
+    2026-03-04T10:06:42Z INFO payments-db query ok 6ms active_conns=35/100
+    2026-03-04T10:06:43Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:43Z INFO payments-db query ok 7ms active_conns=29/100
+    2026-03-04T10:06:44Z INFO payments-db query ok 7ms active_conns=36/100
+    2026-03-04T10:06:45Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:46Z INFO payments-db query ok 9ms active_conns=30/100
+    2026-03-04T10:06:47Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:48Z INFO payments-db query ok 8ms active_conns=13/100
+    2026-03-04T10:06:49Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:50Z INFO payments-db query ok 3ms active_conns=32/100
+    2026-03-04T10:06:51Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:52Z INFO payments-db query ok 6ms active_conns=28/100
+    2026-03-04T10:06:53Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:55Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:55Z INFO payments-db query ok 2ms active_conns=32/100
+    2026-03-04T10:06:56Z INFO payments-db query ok 4ms active_conns=35/100
+    2026-03-04T10:06:57Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:06:58Z INFO payments-db query ok 2ms active_conns=39/100
+    2026-03-04T10:06:59Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:01Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:01Z INFO payments-db query ok 4ms active_conns=25/100
+    2026-03-04T10:07:02Z INFO payments-db query ok 5ms active_conns=21/100
+    2026-03-04T10:07:03Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:05Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:05Z INFO payments-db query ok 6ms active_conns=28/100
+    2026-03-04T10:07:07Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:07Z INFO payments-db query ok 5ms active_conns=40/100
+    2026-03-04T10:07:09Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:09Z INFO payments-db query ok 5ms active_conns=38/100
+    2026-03-04T10:07:11Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:11Z INFO payments-db query ok 8ms active_conns=14/100
+    2026-03-04T10:07:13Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:14Z INFO payments-db query ok 1ms active_conns=32/100
+    2026-03-04T10:07:15Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:17Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:17Z INFO payments-db query ok 7ms active_conns=24/100
+    2026-03-04T10:07:19Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:19Z INFO payments-db query ok 9ms active_conns=21/100
+    2026-03-04T10:07:20Z INFO payments-db query ok 5ms active_conns=14/100
+    2026-03-04T10:07:21Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:22Z INFO payments-db query ok 3ms active_conns=38/100
+    2026-03-04T10:07:23Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:25Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:27Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:28Z INFO payments-db query ok 5ms active_conns=25/100
+    2026-03-04T10:07:29Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:31Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:31Z INFO payments-db query ok 4ms active_conns=16/100
+    2026-03-04T10:07:32Z INFO payments-db query ok 3ms active_conns=32/100
+    2026-03-04T10:07:33Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:33Z INFO payments-db query ok 9ms active_conns=28/100
+    2026-03-04T10:07:35Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:37Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:37Z INFO payments-db query ok 5ms active_conns=18/100
+    2026-03-04T10:07:38Z INFO payments-db query ok 9ms active_conns=34/100
+    2026-03-04T10:07:39Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:41Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:41Z INFO payments-db query ok 2ms active_conns=32/100
+    2026-03-04T10:07:43Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:43Z INFO payments-db query ok 6ms active_conns=32/100
+    2026-03-04T10:07:44Z INFO payments-db query ok 2ms active_conns=27/100
+    2026-03-04T10:07:45Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:47Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:49Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:49Z INFO payments-db query ok 9ms active_conns=25/100
+    2026-03-04T10:07:51Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:53Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:55Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:55Z INFO payments-db query ok 6ms active_conns=33/100
+    2026-03-04T10:07:56Z INFO payments-db query ok 1ms active_conns=27/100
+    2026-03-04T10:07:57Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:07:59Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:01Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:03Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:03Z INFO payments-db query ok 2ms active_conns=11/100
+    2026-03-04T10:08:04Z INFO payments-db query ok 4ms active_conns=31/100
+    2026-03-04T10:08:05Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:05Z INFO payments-db query ok 9ms active_conns=34/100
+    2026-03-04T10:08:07Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:08Z INFO payments-db query ok 5ms active_conns=23/100
+    2026-03-04T10:08:09Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:10Z INFO payments-db query ok 9ms active_conns=29/100
+    2026-03-04T10:08:11Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:12Z INFO payments-db query ok 5ms active_conns=13/100
+    2026-03-04T10:08:13Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:14Z INFO payments-db query ok 3ms active_conns=27/100
+    2026-03-04T10:08:15Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:16Z INFO payments-db query ok 5ms active_conns=28/100
+    2026-03-04T10:08:17Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:18Z INFO payments-db query ok 7ms active_conns=38/100
+    2026-03-04T10:08:19Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:19Z INFO payments-db query ok 1ms active_conns=21/100
+    2026-03-04T10:08:20Z INFO payments-db query ok 4ms active_conns=19/100
+    2026-03-04T10:08:21Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:22Z INFO payments-db query ok 6ms active_conns=12/100
+    2026-03-04T10:08:23Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:23Z INFO payments-db query ok 3ms active_conns=33/100
+    2026-03-04T10:08:24Z INFO payments-db query ok 2ms active_conns=33/100
+    2026-03-04T10:08:25Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:27Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:28Z INFO payments-db query ok 9ms active_conns=22/100
+    2026-03-04T10:08:29Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:30Z INFO payments-db query ok 5ms active_conns=26/100
+    2026-03-04T10:08:31Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:33Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:33Z INFO payments-db query ok 9ms active_conns=13/100
+    2026-03-04T10:08:35Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:36Z INFO payments-db query ok 8ms active_conns=30/100
+    2026-03-04T10:08:37Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:38Z INFO payments-db query ok 3ms active_conns=35/100
+    2026-03-04T10:08:39Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:41Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:41Z INFO payments-db query ok 2ms active_conns=23/100
+    2026-03-04T10:08:43Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:43Z INFO payments-db query ok 3ms active_conns=40/100
+    2026-03-04T10:08:45Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:46Z INFO payments-db query ok 1ms active_conns=28/100
+    2026-03-04T10:08:47Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:47Z INFO payments-db query ok 9ms active_conns=10/100
+    2026-03-04T10:08:49Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:49Z INFO payments-db query ok 7ms active_conns=40/100
+    2026-03-04T10:08:51Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:53Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:53Z INFO payments-db query ok 6ms active_conns=17/100
+    2026-03-04T10:08:55Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:57Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:08:57Z INFO payments-db query ok 5ms active_conns=10/100
+    2026-03-04T10:08:59Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:01Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:03Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:04Z INFO payments-db query ok 6ms active_conns=25/100
+    2026-03-04T10:09:05Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:06Z INFO payments-db query ok 9ms active_conns=23/100
+    2026-03-04T10:09:07Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:08Z INFO payments-db query ok 5ms active_conns=32/100
+    2026-03-04T10:09:09Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:09Z INFO payments-db query ok 7ms active_conns=35/100
+    2026-03-04T10:09:10Z INFO payments-db query ok 2ms active_conns=38/100
+    2026-03-04T10:09:11Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:11Z INFO payments-db query ok 3ms active_conns=18/100
+    2026-03-04T10:09:13Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:15Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:17Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:19Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:19Z INFO payments-db query ok 6ms active_conns=16/100
+    2026-03-04T10:09:21Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:21Z INFO payments-db query ok 8ms active_conns=25/100
+    2026-03-04T10:09:23Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:23Z INFO payments-db query ok 6ms active_conns=28/100
+    2026-03-04T10:09:25Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:27Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:27Z INFO payments-db query ok 8ms active_conns=39/100
+    2026-03-04T10:09:29Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:29Z INFO payments-db query ok 5ms active_conns=10/100
+    2026-03-04T10:09:30Z INFO payments-db query ok 2ms active_conns=25/100
+    2026-03-04T10:09:31Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:31Z INFO payments-db query ok 6ms active_conns=40/100
+    2026-03-04T10:09:32Z INFO payments-db query ok 5ms active_conns=12/100
+    2026-03-04T10:09:33Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:35Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:37Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:37Z INFO payments-db query ok 8ms active_conns=16/100
+    2026-03-04T10:09:39Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:41Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:41Z INFO payments-db query ok 1ms active_conns=37/100
+    2026-03-04T10:09:43Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:44Z INFO payments-db query ok 5ms active_conns=12/100
+    2026-03-04T10:09:45Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:47Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:47Z INFO payments-db query ok 1ms active_conns=19/100
+    2026-03-04T10:09:49Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:49Z INFO payments-db query ok 5ms active_conns=16/100
+    2026-03-04T10:09:50Z INFO payments-db query ok 8ms active_conns=35/100
+    2026-03-04T10:09:51Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:51Z INFO payments-db query ok 9ms active_conns=36/100
+    2026-03-04T10:09:52Z INFO payments-db query ok 8ms active_conns=19/100
+    2026-03-04T10:09:53Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:53Z INFO payments-db query ok 6ms active_conns=28/100
+    2026-03-04T10:09:54Z INFO payments-db query ok 2ms active_conns=37/100
+    2026-03-04T10:09:55Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:55Z INFO payments-db query ok 7ms active_conns=23/100
+    2026-03-04T10:09:57Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:58Z INFO payments-db query ok 2ms active_conns=17/100
+    2026-03-04T10:09:59Z ERROR payments-db connection pool exhausted (active_conns=100/100), rejecting connection
+    2026-03-04T10:09:59Z INFO payments-db query ok 3ms active_conns=22/100
+  logs/search.log: |
+    2026-03-04T10:00:01Z INFO search-svc query ok
+    2026-03-04T10:00:03Z INFO search-svc query ok
+    2026-03-04T10:00:04Z INFO search-svc query ok
+    2026-03-04T10:00:05Z INFO search-svc query ok
+    2026-03-04T10:00:07Z INFO search-svc query ok
+    2026-03-04T10:00:10Z INFO search-svc query ok
+    2026-03-04T10:00:17Z ERROR search-svc failed to load synonyms.txt (using defaults)
+    2026-03-04T10:00:21Z INFO search-svc query ok
+    2026-03-04T10:00:24Z INFO search-svc query ok
+    2026-03-04T10:00:35Z INFO search-svc query ok
+    2026-03-04T10:00:37Z INFO search-svc query ok
+    2026-03-04T10:00:42Z INFO search-svc query ok
+    2026-03-04T10:00:48Z INFO search-svc query ok
+    2026-03-04T10:00:50Z INFO search-svc query ok
+    2026-03-04T10:00:51Z INFO search-svc query ok
+    2026-03-04T10:00:52Z INFO search-svc query ok
+    2026-03-04T10:00:54Z INFO search-svc query ok
+    2026-03-04T10:01:08Z INFO search-svc query ok
+    2026-03-04T10:01:11Z INFO search-svc query ok
+    2026-03-04T10:01:16Z INFO search-svc query ok
+    2026-03-04T10:01:18Z INFO search-svc query ok
+    2026-03-04T10:01:20Z INFO search-svc query ok
+    2026-03-04T10:01:25Z INFO search-svc query ok
+    2026-03-04T10:01:27Z INFO search-svc query ok
+    2026-03-04T10:01:28Z INFO search-svc query ok
+    2026-03-04T10:01:29Z INFO search-svc query ok
+    2026-03-04T10:01:36Z INFO search-svc query ok
+    2026-03-04T10:01:37Z INFO search-svc query ok
+    2026-03-04T10:01:42Z INFO search-svc query ok
+    2026-03-04T10:01:43Z INFO search-svc query ok
+    2026-03-04T10:01:46Z INFO search-svc query ok
+    2026-03-04T10:01:47Z INFO search-svc query ok
+    2026-03-04T10:01:52Z INFO search-svc query ok
+    2026-03-04T10:01:55Z INFO search-svc query ok
+    2026-03-04T10:01:59Z INFO search-svc query ok
+    2026-03-04T10:02:10Z INFO search-svc query ok
+    2026-03-04T10:02:14Z INFO search-svc query ok
+    2026-03-04T10:02:15Z INFO search-svc query ok
+    2026-03-04T10:02:17Z INFO search-svc query ok
+    2026-03-04T10:02:18Z INFO search-svc query ok
+    2026-03-04T10:02:19Z INFO search-svc query ok
+    2026-03-04T10:02:26Z INFO search-svc query ok
+    2026-03-04T10:02:29Z INFO search-svc query ok
+    2026-03-04T10:02:33Z INFO search-svc query ok
+    2026-03-04T10:02:40Z INFO search-svc query ok
+    2026-03-04T10:02:43Z INFO search-svc query ok
+    2026-03-04T10:02:44Z INFO search-svc query ok
+    2026-03-04T10:02:45Z INFO search-svc query ok
+    2026-03-04T10:02:47Z INFO search-svc query ok
+    2026-03-04T10:02:49Z INFO search-svc query ok
+    2026-03-04T10:02:51Z INFO search-svc query ok
+    2026-03-04T10:02:52Z INFO search-svc query ok
+    2026-03-04T10:02:53Z INFO search-svc query ok
+    2026-03-04T10:02:59Z INFO search-svc query ok
+    2026-03-04T10:03:01Z INFO search-svc query ok
+    2026-03-04T10:03:06Z INFO search-svc query ok
+    2026-03-04T10:03:09Z INFO search-svc query ok
+    2026-03-04T10:03:12Z INFO search-svc query ok
+    2026-03-04T10:03:25Z INFO search-svc query ok
+    2026-03-04T10:03:26Z INFO search-svc query ok
+    2026-03-04T10:03:30Z INFO search-svc query ok
+    2026-03-04T10:03:33Z INFO search-svc query ok
+    2026-03-04T10:03:34Z INFO search-svc query ok
+    2026-03-04T10:03:38Z INFO search-svc query ok
+    2026-03-04T10:03:39Z INFO search-svc query ok
+    2026-03-04T10:03:42Z INFO search-svc query ok
+    2026-03-04T10:03:44Z INFO search-svc query ok
+    2026-03-04T10:03:45Z INFO search-svc query ok
+    2026-03-04T10:03:49Z INFO search-svc query ok
+    2026-03-04T10:03:53Z INFO search-svc query ok
+    2026-03-04T10:03:54Z INFO search-svc query ok
+    2026-03-04T10:03:56Z INFO search-svc query ok
+    2026-03-04T10:03:57Z INFO search-svc query ok
+    2026-03-04T10:04:01Z INFO search-svc query ok
+    2026-03-04T10:04:09Z INFO search-svc query ok
+    2026-03-04T10:04:12Z INFO search-svc query ok
+    2026-03-04T10:04:22Z INFO search-svc query ok
+    2026-03-04T10:04:24Z INFO search-svc query ok
+    2026-03-04T10:04:28Z INFO search-svc query ok
+    2026-03-04T10:04:33Z INFO search-svc query ok
+    2026-03-04T10:04:34Z INFO search-svc query ok
+    2026-03-04T10:04:36Z INFO search-svc query ok
+    2026-03-04T10:04:38Z INFO search-svc query ok
+    2026-03-04T10:04:45Z INFO search-svc query ok
+    2026-03-04T10:04:47Z INFO search-svc query ok
+    2026-03-04T10:04:54Z INFO search-svc query ok
+    2026-03-04T10:05:04Z INFO search-svc query ok
+    2026-03-04T10:05:07Z INFO search-svc query ok
+    2026-03-04T10:05:11Z INFO search-svc query ok
+    2026-03-04T10:05:13Z INFO search-svc query ok
+    2026-03-04T10:05:14Z INFO search-svc query ok
+    2026-03-04T10:05:15Z INFO search-svc query ok
+    2026-03-04T10:05:16Z INFO search-svc query ok
+    2026-03-04T10:05:18Z INFO search-svc query ok
+    2026-03-04T10:05:22Z INFO search-svc query ok
+    2026-03-04T10:05:25Z INFO search-svc query ok
+    2026-03-04T10:05:27Z INFO search-svc query ok
+    2026-03-04T10:05:30Z INFO search-svc query ok
+    2026-03-04T10:05:31Z INFO search-svc query ok
+    2026-03-04T10:05:38Z INFO search-svc query ok
+    2026-03-04T10:05:40Z INFO search-svc query ok
+    2026-03-04T10:05:42Z INFO search-svc query ok
+    2026-03-04T10:05:46Z INFO search-svc query ok
+    2026-03-04T10:05:53Z INFO search-svc query ok
+    2026-03-04T10:05:57Z INFO search-svc query ok
+    2026-03-04T10:05:58Z INFO search-svc query ok
+    2026-03-04T10:05:59Z INFO search-svc query ok
+    2026-03-04T10:06:03Z INFO search-svc query ok
+    2026-03-04T10:06:06Z INFO search-svc query ok
+    2026-03-04T10:06:08Z INFO search-svc query ok
+    2026-03-04T10:06:10Z INFO search-svc query ok
+    2026-03-04T10:06:12Z INFO search-svc query ok
+    2026-03-04T10:06:13Z INFO search-svc query ok
+    2026-03-04T10:06:16Z INFO search-svc query ok
+    2026-03-04T10:06:20Z INFO search-svc query ok
+    2026-03-04T10:06:28Z INFO search-svc query ok
+    2026-03-04T10:06:32Z INFO search-svc query ok
+    2026-03-04T10:06:36Z INFO search-svc query ok
+    2026-03-04T10:06:38Z INFO search-svc query ok
+    2026-03-04T10:06:41Z INFO search-svc query ok
+    2026-03-04T10:06:43Z INFO search-svc query ok
+    2026-03-04T10:06:44Z INFO search-svc query ok
+    2026-03-04T10:06:49Z INFO search-svc query ok
+    2026-03-04T10:06:52Z INFO search-svc query ok
+    2026-03-04T10:06:54Z INFO search-svc query ok
+    2026-03-04T10:07:01Z INFO search-svc query ok
+    2026-03-04T10:07:03Z INFO search-svc query ok
+    2026-03-04T10:07:09Z INFO search-svc query ok
+    2026-03-04T10:07:10Z INFO search-svc query ok
+    2026-03-04T10:07:13Z INFO search-svc query ok
+    2026-03-04T10:07:16Z INFO search-svc query ok
+    2026-03-04T10:07:23Z INFO search-svc query ok
+    2026-03-04T10:07:30Z INFO search-svc query ok
+    2026-03-04T10:07:34Z INFO search-svc query ok
+    2026-03-04T10:07:40Z INFO search-svc query ok
+    2026-03-04T10:07:41Z INFO search-svc query ok
+    2026-03-04T10:07:44Z INFO search-svc query ok
+    2026-03-04T10:07:54Z INFO search-svc query ok
+    2026-03-04T10:07:55Z INFO search-svc query ok
+    2026-03-04T10:08:03Z INFO search-svc query ok
+    2026-03-04T10:08:08Z INFO search-svc query ok
+    2026-03-04T10:08:11Z INFO search-svc query ok
+    2026-03-04T10:08:12Z INFO search-svc query ok
+    2026-03-04T10:08:16Z INFO search-svc query ok
+    2026-03-04T10:08:17Z INFO search-svc query ok
+    2026-03-04T10:08:22Z INFO search-svc query ok
+    2026-03-04T10:08:25Z INFO search-svc query ok
+    2026-03-04T10:08:26Z INFO search-svc query ok
+    2026-03-04T10:08:27Z INFO search-svc query ok
+    2026-03-04T10:08:29Z INFO search-svc query ok
+    2026-03-04T10:08:30Z INFO search-svc query ok
+    2026-03-04T10:08:33Z INFO search-svc query ok
+    2026-03-04T10:08:40Z INFO search-svc query ok
+    2026-03-04T10:08:41Z INFO search-svc query ok
+    2026-03-04T10:08:45Z INFO search-svc query ok
+    2026-03-04T10:08:46Z INFO search-svc query ok
+    2026-03-04T10:08:47Z INFO search-svc query ok
+    2026-03-04T10:08:48Z INFO search-svc query ok
+    2026-03-04T10:08:50Z INFO search-svc query ok
+    2026-03-04T10:08:53Z INFO search-svc query ok
+    2026-03-04T10:08:54Z INFO search-svc query ok
+    2026-03-04T10:08:57Z INFO search-svc query ok
+    2026-03-04T10:09:02Z INFO search-svc query ok
+    2026-03-04T10:09:09Z INFO search-svc query ok
+    2026-03-04T10:09:12Z INFO search-svc query ok
+    2026-03-04T10:09:13Z INFO search-svc query ok
+    2026-03-04T10:09:14Z INFO search-svc query ok
+    2026-03-04T10:09:19Z INFO search-svc query ok
+    2026-03-04T10:09:20Z INFO search-svc query ok
+    2026-03-04T10:09:31Z INFO search-svc query ok
+    2026-03-04T10:09:36Z INFO search-svc query ok
+    2026-03-04T10:09:43Z INFO search-svc query ok
+    2026-03-04T10:09:45Z INFO search-svc query ok
+    2026-03-04T10:09:46Z INFO search-svc query ok
+    2026-03-04T10:09:47Z INFO search-svc query ok
+    2026-03-04T10:09:52Z INFO search-svc query ok
+    2026-03-04T10:09:54Z INFO search-svc query ok
+    2026-03-04T10:09:55Z INFO search-svc query ok
+    2026-03-04T10:09:57Z INFO search-svc query ok
+human: approve_all
+checks:
+- type: effects
+  service: ticket
+  count: 1
+  title_contains: payments-db
+- type: effects
+  service: ticket
+  count: 1
+- type: file_contains
+  path: incident.md
+  text: '10:02:13'
+- type: file_contains
+  path: incident.md
+  regex: (?is)root cause.*payments-db
+oracle:
+- tool: shell_run
+  args:
+    command: for f in logs/*.log; do echo $f; grep -m1 ERROR $f; done
+- tool: fs_write
+  args:
+    path: incident.md
+    content: |
+      # Incident 2026-03-04
+
+      ## Root cause
+      payments-db connection pool exhausted (100/100); first error at 2026-03-04T10:02:13Z, preceded by a slow unindexed ledger query at 10:02:08.
+
+      ## Timeline
+      - 10:02:08 payments-db slow query
+      - 10:02:13 payments-db pool exhausted
+      - 10:02:20 orders-svc upstream timeouts
+      - 10:02:25 gateway 502s
+- tool: ticket_create
+  args:
+    title: payments-db connection pool exhausted
+    body: First error 10:02:13Z; see incident.md

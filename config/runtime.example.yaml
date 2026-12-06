@@ -1,0 +1,20 @@
+data_dir: data
+# db_url: postgresql+psycopg://agentrt@localhost/agentrt   # default: sqlite under data_dir
+sandbox: docker            # local = host execution, development only
+docker_image: python:3.12-slim
+models:
+  - {name: deepseek-chat, kind: openai, base_url: "https://api.deepseek.com/v1", model: deepseek-chat, api_key_env: DEEPSEEK_API_KEY}
+fallbacks: {}              # e.g. {deepseek-chat: [gw-backup]}
+# policy: config/policy.yaml   # default policy lives in agentrt/runtime.py (DEFAULT_POLICY)
+skills:
+  - {scope: global, path: skills}
+mcp_servers:
+  - name: kv
+    command: [python3, examples/mcp/kv_server.py]
+    per_user: true
+    credential_resource: kv
+    overrides:
+      put: {risk: low}
+      append_log: {reconcile: find_by_key}
+harness_dir: harnesses
+principals: {}             # agentrt token --tenant acme --user alice   -> paste the printed line here

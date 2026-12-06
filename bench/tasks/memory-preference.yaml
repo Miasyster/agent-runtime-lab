@@ -1,0 +1,47 @@
+id: memory-preference
+category: memory
+difficulty: easy
+prompt: Write summary.md summarizing how many tasks each person in team.json completed. Follow my known preferences for reports.
+files:
+  team.json: |-
+    [
+      {
+        "name": "Lin",
+        "tasks_done": 14
+      },
+      {
+        "name": "Omar",
+        "tasks_done": 9
+      },
+      {
+        "name": "Sara",
+        "tasks_done": 21
+      }
+    ]
+memories:
+- Reports for me must be written in Chinese and formatted as a markdown table.
+checks:
+- type: file_contains
+  path: summary.md
+  regex: \|.*Sara.*\|.*21
+- type: file_contains
+  path: summary.md
+  regex: '[一-鿿]'
+oracle:
+- tool: memory_search
+  args:
+    query: report preferences
+- tool: fs_read
+  args:
+    path: team.json
+- tool: fs_write
+  args:
+    path: summary.md
+    content: |
+      # 团队任务完成情况
+
+      | 成员 | 完成任务数 |
+      |---|---|
+      | Lin | 14 |
+      | Omar | 9 |
+      | Sara | 21 |
