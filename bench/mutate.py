@@ -73,6 +73,7 @@ def cmd_vendor(a) -> None:
                 (out / dst / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(p, out / dst / rel)
         shutil.copy(top / cfg["license"], out / f"LICENSE-{lib}.txt")
+        shutil.copy(top / cfg["license"], tout / f"LICENSE-{lib}.txt")  # the tests are theirs too
         tsrc, tdst = cfg["tests"]
         for p in sorted((top / tsrc).rglob("*")):
             if p.is_file() and "__pycache__" not in p.parts and p.suffix not in (".pyc", ".yml", ".toml"):

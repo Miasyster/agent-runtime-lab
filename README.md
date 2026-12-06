@@ -189,3 +189,7 @@ API：`POST /v1/runs`、`GET /v1/runs/{id}`（状态、用量、待审批调用�
 - **防污染**：h11 / click / attrs 很可能在模型的训练数据里出现过。可以统一改名标识符，或者换用冷门、新近的库。
 - **难度梯度**：一次植入多个 bug，或者跨文件 bug；增加 Agent 本身没见过的工具和 MCP 服务器。
 - **更大样本**：增加 seed 和任务数，收窄置信区间（目前 harness 对比的 CI 宽约 24 pp）。
+
+## License
+
+MIT（见 `LICENSE`）。`bench/vendor/` 下的第三方库及其测试保留各自的许可证：h11（MIT）、click（BSD-3-Clause）、attrs（MIT），许可证文件随附在各自目录中。

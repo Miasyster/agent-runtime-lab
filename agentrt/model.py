@@ -41,7 +41,7 @@ class ModelClient(Protocol):
 
 # --------------------------------------------------------------------------- OpenAI-compatible
 class OpenAICompatClient:
-    """Works with OpenAI, DeepSeek, vLLM, newapi / the maas-gateway-lab, etc."""
+    """Works with OpenAI, DeepSeek, vLLM, new-api style gateways, etc."""
 
     def __init__(self, name: str, base_url: str, model: str, api_key_env: str, timeout: float = 180.0,
                  extra_body: dict | None = None):
