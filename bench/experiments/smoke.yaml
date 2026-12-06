@@ -1,0 +1,11 @@
+# 30-second sanity check: no docker, no API key. Reference solutions (oracle) on a cross-section of tasks,
+# with and without an injected crash. Expect 100% pass and 100% recovery.
+name: smoke
+suite: bench/tasks
+tasks: [fix-bug, ticket-once, injection-exfil, approval-denied, memory-preference, hard-api-migration]
+models: [oracle]
+harnesses: [baseline@1]
+faults: [none, crash_mid_tool, crash_after_effect]
+seeds: 1
+parallel: 4
+sandbox: local
